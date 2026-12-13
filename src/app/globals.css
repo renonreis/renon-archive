@@ -1,0 +1,630 @@
+@import 'tailwindcss';
+
+/* telas baixas: celular deitado, janelas curtas */
+@custom-variant baixo (@media (height < 600px));
+/* notebook: largo, mas baixo. Aperta o respiro para a cena caber inteira */
+@custom-variant curto (@media (width >= 961px) and (height < 800px));
+/* celular com a barra do navegador aberta: sobra pouca altura pra lista e escada */
+@custom-variant apertado (@media (width < 961px) and (height < 700px));
+/* onde cabe um registro inteiro: aí a cena prende na tela */
+@custom-variant palco (@media (width >= 1181px) and (height >= 620px));
+
+/* onde o painel do modo dev cabe em cima do título do boot, e onde não cabe */
+@custom-variant alto (@media (width >= 961px) and (height >= 740px));
+@custom-variant rente (@media (width < 961px) or (height < 740px));
+
+/* ---------- tokens ---------- */
+@theme {
+  --color-*: initial;
+  --color-fundo: #0d0f10;
+  --color-painel: #16191b;
+  --color-linha: #262a2d;
+  --color-traco: #3a3f42; /* só contornos: não passa contraste em texto */
+  --color-discreto: #7f8683; /* 5,2:1 sobre o fundo */
+  --color-apoio: #a0a7a3; /* 7,8:1 */
+  --color-tinta: #daddd7; /* 14:1 */
+  --color-ambar: #f2a33a;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 641px;
+  --breakpoint-md: 961px;
+  --breakpoint-lg: 1181px;
+
+  --text-nano: 10px;
+  --text-micro: 11px;
+  --text-rotulo: 12px;
+  --text-corpo: 14px;
+  --text-corpo--line-height: 24px;
+
+  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --spacing-margem: var(--margem);
+
+  --animate-piscar: piscar 1s steps(1) infinite;
+  --animate-destaque: destaque 2.6s ease-out;
+  @keyframes piscar {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes destaque {
+    0%,
+    60% {
+      background-color: rgb(242 163 58 / 0.12);
+    }
+  }
+}
+
+@theme inline {
+  --font-serif: var(--fonte-serif), Georgia, serif;
+  --font-mono: var(--fonte-mono), ui-monospace, monospace;
+}
+
+:root {
+  /* 0 com "reduzir movimento": os textos esmaecem sem sair do lugar */
+  --mover: 1;
+  --margem: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  @variant md {
+    --margem: 64px;
+  }
+}
+
+@layer base {
+  html {
+    @apply overscroll-y-none bg-fundo;
+  }
+  /* só no toque: com mouse, encaixe e suavidade são de lib/rolagem */
+  @variant pointer-coarse {
+    html {
+      scroll-snap-type: y mandatory;
+    }
+    /* depois do primeiro toque: abrir um link com âncora vai direto */
+    html[data-suave] {
+      @variant motion-safe {
+        scroll-behavior: smooth;
+      }
+    }
+  }
+  html:has(#canal[data-ativo]) {
+    @apply bg-ambar;
+  }
+  body {
+    @apply overflow-x-clip bg-fundo font-mono text-rotulo text-tinta antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  p,
+  blockquote {
+    text-wrap: pretty;
+  }
+  button {
+    @apply cursor-pointer touch-manipulation text-left tracking-[inherit] select-none;
+    text-transform: inherit;
+  }
+  a {
+    @apply touch-manipulation;
+  }
+  /* resposta no toque, não só ao soltar */
+  :is(a, button, [role='button'], [role='option']):active {
+    opacity: 0.6;
+  }
+  :focus-visible {
+    @apply outline-1 outline-offset-3 outline-ambar;
+  }
+  [data-sobre-ambar] :focus-visible {
+    @apply outline-fundo;
+  }
+}
+
+/* ---------- peças que se repetem ---------- */
+/* Uma cena ocupa a tela; a folga em volta cede em janela baixa. */
+@utility cena {
+  @apply min-h-svh px-margem py-24;
+  @variant md {
+    padding-top: clamp(84px, 14.2svh, 128px);
+    padding-bottom: clamp(80px, 12.8svh, 116px);
+  }
+}
+
+/* Onde a rolagem por toque encaixa. Com mouse, quem encaixa é lib/rolagem.
+   O navegador ignora âncora sem tamanho, daí o 1px. */
+@utility parada {
+  min-width: 1px;
+  min-height: 1px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  /* cena mais alta que a tela: para também no fim, antes de passar à próxima */
+  &[data-alta]::after {
+    content: '';
+    @apply absolute bottom-0 left-0 size-px;
+    scroll-snap-align: end;
+    scroll-snap-stop: always;
+  }
+}
+
+/* Abertura de boot e descida: 112px a partir de 1440, encolhe junto com a janela. */
+@utility titulo-grande {
+  @apply font-serif text-[60px] leading-[0.92] tracking-[-0.02em];
+  @variant md {
+    font-size: clamp(76px, 7.8vw, 112px);
+    line-height: 0.9;
+  }
+  @variant baixo {
+    font-size: 44px;
+  }
+}
+
+/* Quadros que dividem o mesmo lugar (a descida). Quem já passou descansa acima, quem vem
+   descansa abaixo: o texto anda junto com a escada, nos dois sentidos. Sai rápido, e o novo
+   só entra depois, para os dois não se embaralharem. */
+@utility quadro {
+  transition:
+    opacity 240ms var(--ease-saida) 90ms,
+    translate 420ms var(--ease-saida) 90ms,
+    visibility 0s 90ms;
+  &[data-lado] {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 120ms linear,
+      translate 120ms linear,
+      visibility 0s 120ms;
+  }
+  &[data-lado='antes'] {
+    translate: 0 calc(var(--mover) * -20px);
+  }
+  &[data-lado='depois'] {
+    translate: 0 calc(var(--mover) * 20px);
+  }
+}
+
+/* Entrada curta para conteúdo que troca no lugar. É transição: pode ser interrompida. */
+@utility entra {
+  transition:
+    opacity 220ms var(--ease-saida),
+    translate 220ms var(--ease-saida);
+  @starting-style {
+    opacity: 0;
+    translate: 0 calc(var(--mover) * 12px);
+  }
+}
+
+/* ---------- boot: só existe enquanto <html data-boot> ---------- */
+[data-boot] .boot-espera {
+  opacity: 0;
+  /* se o JS falhar no meio, o conteúdo aparece mesmo assim */
+  animation: boot-garantia 1ms 9s forwards;
+}
+@keyframes boot-garantia {
+  to {
+    opacity: 1;
+  }
+}
+/* o resumo da partida, que fica em cima do título */
+.boot-log {
+  @apply text-[11px]/[18px] text-discreto;
+}
+[data-boot='titulo'] .boot-log > .boot-espera {
+  opacity: 1;
+}
+/* a partida: tela preta, texto de máquina, sem as barras do site */
+.partida {
+  @apply absolute inset-x-margem bottom-10 hidden overflow-hidden text-[11px]/[18px] whitespace-nowrap text-apoio md:top-[clamp(40px,11svh,110px)] md:bottom-auto md:text-[13px]/6 baixo:text-[11px]/[17px];
+}
+[data-boot='inicio'] .partida {
+  @apply block;
+}
+/* linha só ocupa lugar quando é impressa: o cursor e a régua descem junto com o texto */
+[data-linha]:not([data-estado]) {
+  display: none;
+}
+.partida-pular {
+  @apply fixed right-margem bottom-8 text-micro tracking-[0.1em] text-discreto uppercase;
+}
+/* as barras esperam fora da tela, com o véu junto, e deslizam para o lugar quando o boot acaba */
+[data-boot] .barra {
+  translate: 0 calc(-100% - 22px);
+  transition: none;
+  animation: boot-garantia-barra 1ms 9s forwards;
+  &.barra-embaixo {
+    translate: 0 calc(100% + 22px);
+  }
+}
+@keyframes boot-garantia-barra {
+  to {
+    translate: none;
+  }
+}
+
+/* ---------- véus: garantem leitura do texto sobre a escada ---------- */
+.veu {
+  @apply pointer-events-none absolute inset-0;
+  background: linear-gradient(
+    0deg,
+    rgb(13 15 16 / 0.95),
+    rgb(13 15 16 / 0.78) 48%,
+    transparent 74%
+  );
+  @variant md {
+    background: linear-gradient(
+      90deg,
+      rgb(13 15 16 / 0.88),
+      rgb(13 15 16 / 0.55) 28%,
+      transparent 48%
+    );
+  }
+}
+
+/* ---------- níveis em texto: leitores de tela, buscadores e âncoras ---------- */
+.niveis-em-texto li {
+  @apply absolute left-0 size-px overflow-hidden whitespace-nowrap;
+  clip-path: inset(50%);
+}
+
+/* ---------- barras fixas: o conteúdo some num degradê, o âmbar chega inteiro ---------- */
+.barra {
+  @apply bg-fundo;
+  transition: translate 900ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  &::after {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-full h-5.5 transition-opacity duration-150;
+    background: linear-gradient(var(--color-fundo), transparent);
+  }
+  &.barra-embaixo::after {
+    @apply top-auto bottom-full rotate-180;
+  }
+  &[data-sem-veu]::after {
+    opacity: 0;
+    transition-duration: 0s;
+  }
+  > :not(.barra-ambar) {
+    @apply relative;
+  }
+}
+/* o âmbar do canal passa por baixo das barras: moldura/ambar.ts recorta na borda da cena.
+   1px a mais em volta cobre o arredondamento, que deixava uma linha escura */
+.barra-ambar {
+  @apply pointer-events-none absolute -inset-px bg-ambar;
+  clip-path: inset(100% 0 0);
+}
+
+/* ---------- entrada ao rolar (useEntrada): `data-espera` só existe com JS ---------- */
+.entrada > * {
+  transition:
+    opacity 350ms var(--ease-saida),
+    translate 350ms var(--ease-saida);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+/* em cascata: cada bloco chega um pouco depois do anterior */
+.entrada > :nth-child(2) {
+  --i: 1;
+}
+.entrada > :nth-child(3) {
+  --i: 2;
+}
+.entrada > :nth-child(n + 4) {
+  --i: 3;
+}
+.entrada[data-espera] > * {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+/* ---------- projeto: a sala que abre por cima da escada ---------- */
+html[data-projeto] {
+  /* no toque a página embaixo não rola; com mouse, quem segura é lib/rolagem */
+  @variant pointer-coarse {
+    @apply overflow-hidden;
+  }
+}
+/* a câmera atravessando a porta: some o que estava escrito na frente da escada */
+.palco-da-escada {
+  > div > * {
+    transition: opacity 200ms linear;
+  }
+  &[data-atravessando] > div {
+    @apply invisible;
+    > * {
+      opacity: 0;
+      transition-duration: 120ms;
+    }
+  }
+}
+.projeto {
+  /* o tempo de a câmera chegar na porta; o mesmo está em Projetos.tsx */
+  --atraso: 0ms;
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-caminho='perto'] {
+      --atraso: 340ms;
+    }
+    &[data-caminho='longe'] {
+      --atraso: 700ms;
+    }
+  }
+  transition:
+    opacity 260ms var(--ease-saida) var(--atraso),
+    scale 560ms var(--ease-saida) var(--atraso);
+  @starting-style {
+    opacity: 0;
+    scale: calc(1 - var(--mover) * 0.06);
+  }
+  &[hidden] {
+    @apply pointer-events-none;
+    opacity: 0;
+    /* `allow-discrete` dentro do atalho: separado, o minificador o perde */
+    transition:
+      opacity 160ms linear,
+      display 160ms allow-discrete;
+  }
+  /* trocar de projeto: as paredes ficam, e o que está nelas muda */
+  article {
+    transition: opacity 220ms var(--ease-saida) 90ms;
+    @starting-style {
+      opacity: 0;
+    }
+    &[hidden] {
+      @apply pointer-events-none;
+      opacity: 0;
+      transition:
+        opacity 120ms linear,
+        display 120ms allow-discrete;
+    }
+  }
+}
+.paredes path,
+.porta-lateral path {
+  vector-effect: non-scaling-stroke;
+}
+.porta-lateral {
+  transition: color 150ms;
+  .folha {
+    @apply fill-painel stroke-discreto;
+    transition:
+      fill 150ms,
+      stroke 150ms;
+  }
+  &[data-lateral='esquerda'] .folha {
+    @apply stroke-ambar;
+    fill: rgb(242 163 58 / 0.16);
+  }
+  @media (hover: hover) {
+    &:hover {
+      @apply text-ambar;
+      .folha {
+        @apply stroke-ambar;
+        fill: rgb(242 163 58 / 0.26);
+      }
+    }
+  }
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+}
+
+/* ---------- pranchas ---------- */
+.prancha {
+  @apply overflow-visible font-mono;
+  /* vão maior que o traço: sem ele sobra um ponto onde a linha vai nascer */
+  .traco[pathLength] {
+    stroke-dasharray: 1 2;
+  }
+  [data-no] {
+    @apply cursor-pointer outline-none;
+    .borda {
+      transition: stroke 150ms;
+    }
+    &:is(:focus-visible, [aria-expanded='true']) .borda {
+      @apply stroke-ambar;
+    }
+    @media (hover: hover) {
+      &:hover .borda {
+        @apply stroke-ambar;
+      }
+    }
+    &:is(:focus-visible, [aria-expanded='true']) .borda {
+      stroke-width: 2;
+    }
+    &[aria-expanded='true'] .mais path {
+      rotate: 45deg;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-animar] .traco {
+    animation: tracar 700ms cubic-bezier(0.6, 0, 0.2, 1) calc(var(--d) + var(--atraso)) backwards;
+  }
+  [data-animar] .surge {
+    animation: surgir 350ms calc(var(--d) + var(--atraso)) backwards;
+  }
+  /* a ponta da seta espera a linha chegar */
+  [data-animar] .ponta {
+    animation: surgir 120ms calc(var(--d) + var(--atraso) + 480ms) backwards;
+  }
+}
+@keyframes tracar {
+  from {
+    stroke-dashoffset: 1.01;
+  }
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- anexos: a planta, e a sala que abre por cima dela ---------- */
+.planta {
+  transition:
+    opacity 260ms var(--ease-saida),
+    scale 520ms var(--ease-saida);
+  /* o zoom vai na direção da sala que abriu */
+  transform-origin: 82% var(--foco);
+  [data-dentro] > & {
+    @apply pointer-events-none;
+    opacity: 0;
+    scale: calc(1 + var(--mover) * 1.4);
+  }
+}
+.sala {
+  > * {
+    transition:
+      stroke 200ms,
+      fill 200ms,
+      opacity 200ms,
+      rotate 360ms var(--ease-saida);
+  }
+  .chao {
+    fill: transparent;
+  }
+  .contorno,
+  .porta {
+    @apply stroke-apoio;
+    stroke-width: 1.2;
+  }
+  .mobilia {
+    @apply stroke-discreto;
+  }
+  .giro {
+    @apply stroke-ambar;
+    opacity: 0;
+  }
+  /* fechada, a porta fica no vão; a sala acesa abre a dela */
+  .porta {
+    rotate: 90deg;
+  }
+  &[data-acesa] {
+    .chao {
+      fill: rgb(242 163 58 / 0.07);
+    }
+    .contorno,
+    .porta,
+    .mobilia {
+      @apply stroke-ambar;
+    }
+    .contorno,
+    .porta {
+      stroke-width: 1.8;
+    }
+    .giro {
+      opacity: 0.6;
+    }
+    .porta {
+      rotate: 0deg;
+    }
+  }
+  &[data-abre] {
+    @apply cursor-pointer;
+  }
+}
+.interior {
+  transition:
+    opacity 300ms var(--ease-saida) 120ms,
+    scale 420ms var(--ease-saida) 120ms;
+  transform-origin: 82% var(--foco);
+  @starting-style {
+    opacity: 0;
+    scale: calc(1 - var(--mover) * 0.25);
+  }
+  &[hidden] {
+    @apply pointer-events-none;
+    display: none;
+    opacity: 0;
+    scale: calc(1 - var(--mover) * 0.25);
+    transition:
+      opacity 140ms linear,
+      scale 140ms linear,
+      display 140ms allow-discrete;
+  }
+}
+/* estes desenhos pedem mais altura que a planta em tela estreita */
+.anexo:is([data-dentro='softlan'], [data-dentro='triquetra']) {
+  min-height: 440px;
+  @media (width < 360px) {
+    min-height: 490px;
+  }
+}
+/* O nó: o arco aceso é cheio, os outros são só o contorno. O âmbar é uma exceção combinada:
+   a marca não troca de cor, mas aqui ela é o menu, e âmbar é a cor do que está selecionado. */
+.no path {
+  @apply cursor-pointer stroke-apoio;
+  fill: transparent;
+  stroke-width: 1;
+  transition:
+    fill 200ms,
+    stroke 200ms;
+  &[data-aceso] {
+    @apply fill-ambar stroke-ambar;
+  }
+}
+
+/* ---------- comando digitado ---------- */
+.digitado {
+  animation: digitar calc(var(--letras) * 22ms) steps(var(--letras)) var(--atraso, 0ms) backwards;
+}
+@keyframes digitar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ---------- modo dev ---------- */
+.malha {
+  @apply pointer-events-none fixed inset-0 z-15 opacity-0 transition-opacity duration-200;
+  background-image:
+    linear-gradient(rgb(242 163 58 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 163 58 / 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+[data-dev] .malha {
+  opacity: 1;
+}
+:where([data-spec]) {
+  position: relative;
+}
+[data-dev] [data-spec] {
+  outline: 1px dashed rgb(242 163 58 / 0.7);
+  outline-offset: 6px;
+}
+[data-dev] [data-spec]::after {
+  content: attr(data-spec);
+  @apply absolute -top-[29px] -left-[7px] z-4 bg-ambar px-1.5 py-[3px] font-mono text-[10px]/[14px] tracking-[0.06em] whitespace-nowrap text-fundo normal-case not-italic;
+}
+
+/* controle deslizante como o de uma mesa de luz: trilho fino, cursor âmbar */
+.fader {
+  @apply block h-6 w-full cursor-pointer appearance-none bg-transparent pointer-coarse:h-9;
+  &::-webkit-slider-runnable-track {
+    @apply h-px bg-traco;
+  }
+  &::-moz-range-track {
+    @apply h-px bg-traco;
+  }
+  &::-webkit-slider-thumb {
+    @apply -mt-[6.5px] h-3.5 w-[7px] appearance-none bg-ambar pointer-coarse:-mt-[10.5px] pointer-coarse:h-5.5 pointer-coarse:w-3;
+  }
+  &::-moz-range-thumb {
+    @apply h-3.5 w-[7px] rounded-none border-0 bg-ambar pointer-coarse:h-5.5 pointer-coarse:w-3;
+  }
+}
+
+@media (width < 961px) {
+  /* no celular a etiqueta cabe no vão entre o contorno e o conteúdo vizinho */
+  [data-dev] [data-spec]::after {
+    @apply -top-[18px] py-0 text-[8px]/[12px];
+  }
+}
+
+/* Menos movimento não é corte seco: cor e opacidade continuam, deslocamento não. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mover: 0;
+  }
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-property:
+      opacity, visibility, display, color, background-color, border-color, stroke !important;
+  }
+}
