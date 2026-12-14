@@ -35,6 +35,12 @@ export const viewport: Viewport = {
 const BOOT = `try{if(!sessionStorage.boot&&!location.hash&&scrollY<9&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.boot='inicio'}catch{}`;
 
 /**
+ * Google Analytics, com a mesma tag do site antigo: o histórico continua na mesma propriedade.
+ * Só conta em renon.dev (nem no localhost, nem nos testes) e só baixa depois que a página carregou.
+ */
+const ANALYTICS = `if(location.hostname==='renon.dev'){window.dataLayer=[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','GT-NGBRKG86');addEventListener('load',()=>{const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=GT-NGBRKG86';document.head.append(s)})}`;
+
+/**
  * Sem JS a descida vira uma lista comum, as folhas aparecem abertas e as salas dos anexos
  * ficam embaixo da planta.
  * `@layer theme`: só uma camada anterior vence o `[hidden]` importante do Tailwind.
@@ -51,6 +57,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+        <script dangerouslySetInnerHTML={{ __html: ANALYTICS }} />
         <noscript>
           <style dangerouslySetInnerHTML={{ __html: SEM_JS }} />
         </noscript>
