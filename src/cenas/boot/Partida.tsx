@@ -48,7 +48,8 @@ export function Partida() {
       </Linha>
       {niveis.map((nivel, i) => (
         <Linha key={nivel.n} id={`nivel-${i}`}>
-          /nivel-{nivel.n} · {nivel.etiqueta.toLowerCase()} · {nivel.nome.toLowerCase()}
+          {t.nivel}
+          {nivel.n} · {nivel.etiqueta.toLowerCase()} · {nivel.nome.toLowerCase()}
         </Linha>
       ))}
       <div data-linha="profundidade" className="my-2 flex items-center gap-3 text-discreto">

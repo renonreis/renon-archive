@@ -12,7 +12,7 @@ import { Charada } from './Charada';
 import retrato from './retrato.png';
 
 export function Operador() {
-  const { textos, jogando } = useConteudo();
+  const { comandos, textos, jogando } = useConteudo();
   const t = textos.operador;
   const texto = useRef<HTMLDivElement>(null);
   useEntrada(texto);
@@ -26,7 +26,7 @@ export function Operador() {
       className="parada relative grid cena gap-10 md:grid-cols-[300px_minmax(0,1fr)] md:gap-14 lg:grid-cols-[min(420px,(100svh-200px)*0.75)_minmax(0,1fr)] lg:gap-25"
     >
       <figure
-        data-spec="<Retrato /> · 3:4 · 4 tons"
+        data-spec={`<Retrato /> · 3:4 · ${textos.specs.retrato}`}
         className="aspect-3/4 w-full max-w-[360px] self-start border border-traco md:max-w-none"
       >
         <div className="size-full overflow-hidden">
@@ -86,13 +86,14 @@ export function Operador() {
             onClick={() => site.definir({ wasted: true })}
             className="self-start py-3 normal-case transition-colors hover:text-ambar focus-visible:text-ambar md:py-0"
           >
-            /jogando
+            /{comandos.jogando.nome}
           </button>
         </div>
         <p aria-live="polite" className="mt-2.5 min-h-5 text-apoio">
           {wasted && (
             <>
-              <Prompt seta="→">/jogando</Prompt> <span className="text-ambar">{jogando}</span>
+              <Prompt seta="→">/{comandos.jogando.nome}</Prompt>{' '}
+              <span className="text-ambar">{jogando}</span>
             </>
           )}
         </p>

@@ -6,8 +6,14 @@ import { NIVEIS } from '@/lib/escada/geometria';
 import { portasDoNivel } from '@/lib/escada/portas';
 import { CENAS } from '@/lib/rolagem';
 
-// Roda para cada idioma: o inglês entra aqui sozinho quando existir.
+// Roda para cada idioma: um novo entra aqui sozinho.
 describe.each(Object.entries(conteudos))('conteúdo %s', (_, c) => {
+  it('dois comandos não têm o mesmo nome, e todos dá pra digitar', () => {
+    const nomes = Object.values(c.comandos).map(({ nome }) => nome);
+    expect(new Set(nomes).size).toBe(nomes.length);
+    for (const nome of nomes) expect(nome).toMatch(/^[a-z]+$/);
+  });
+
   it('tem um nível para cada patamar da escada', () => {
     expect(c.niveis.map((n) => n.n)).toEqual(['00', '01', '02', '03']);
     expect(c.niveis).toHaveLength(NIVEIS);
@@ -98,5 +104,46 @@ describe.each(Object.entries(conteudos))('conteúdo %s', (_, c) => {
         for (const b of caixas.slice(i + 1)) expect(cruzam(a, b)).toBe(false);
       });
     });
+  });
+});
+
+/** Todo texto, com o caminho até ele: `niveis.0.titulo` → `Raio. …`. */
+function folhas(valor: unknown, caminho = ''): [string, unknown][] {
+  if (typeof valor !== 'object' || valor === null) return [[caminho, valor]];
+  return Object.entries(valor).flatMap(([k, v]) => folhas(v, caminho ? `${caminho}.${k}` : k));
+}
+
+describe('o inglês acompanha o português', () => {
+  const { pt, en } = conteudos;
+  const original = new Map(folhas(pt));
+  const traducao = new Map(folhas(en));
+
+  it('tem tudo o que o português tem, e nada além', () => {
+    const comparar = (mapa: Map<string, unknown>) =>
+      [...mapa].filter(([, v]) => v !== undefined).map(([caminho]) => caminho);
+    expect(comparar(traducao).sort()).toEqual(comparar(original).sort());
+  });
+
+  it('níveis, datas, números e âncoras são os mesmos', () => {
+    const iguais = /(^|\.)(id|n|nivel|inicio|data|folha|anos|projeto|bordo|estilo|onde\.\d+)$/;
+    for (const [caminho, valor] of original)
+      if (typeof valor === 'number' || (iguais.test(caminho) && !caminho.startsWith('textos.')))
+        expect(traducao.get(caminho), caminho).toBe(valor);
+  });
+
+  it('não sobrou português', () => {
+    const portugues = /[ãõçêôàáíú]|\b(de|da|das|dos|pra|uma|que|em)\b/i;
+    for (const [caminho, texto] of traducao) {
+      // o convite pro outro idioma é no outro idioma
+      if (/^(outroIdioma|comandos\.idioma)\./.test(caminho)) continue;
+      if (typeof texto === 'string' && !texto.startsWith('http'))
+        expect(texto, caminho).not.toMatch(portugues);
+    }
+  });
+
+  it('cada idioma leva ao outro, e abre o próprio currículo', () => {
+    expect(pt.outroIdioma.caminho).toBe(en.caminho);
+    expect(en.outroIdioma.caminho).toBe(pt.caminho);
+    expect([pt, en].map((c) => c.contato.cv[0].idioma)).toEqual(['PT', 'EN']);
   });
 });

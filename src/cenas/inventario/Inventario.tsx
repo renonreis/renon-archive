@@ -30,7 +30,7 @@ const ALTURA = 4.5;
 const numerar = (i: number) => String(i).padStart(2, '0');
 
 export function Inventario() {
-  const { inventario, locais, textos } = useConteudo();
+  const { comandos, inventario, locais, textos } = useConteudo();
   const t = textos.inventario;
   const texto = useRef<HTMLDivElement>(null);
   useEntrada(texto);
@@ -82,7 +82,7 @@ export function Inventario() {
           <Rico>{t.titulo}</Rico>
         </h2>
         <dl
-          data-spec={`<Inventario /> · ${inventario.length} camadas`}
+          data-spec={`<Inventario /> · ${inventario.length} ${textos.hud.camadas}`}
           className="border-t border-linha"
         >
           {inventario.map((camada, linha) => {
@@ -147,19 +147,24 @@ export function Inventario() {
           {nivel !== null && usadas ? (
             <>
               <span className="text-ambar">
-                N{numerar(nivel)} {locais[nivel].nome}
+                {textos.siglaDoNivel}
+                {numerar(nivel)} {locais[nivel].nome}
               </span>{' '}
               · {usadas.size} {t.tecnologias}
             </>
           ) : tecnologia ? (
             <>
-              <Prompt seta="→">/stack {normalizar(tecnologia.nome)}</Prompt>{' '}
+              <Prompt seta="→">
+                /{comandos.stack.nome} {normalizar(tecnologia.nome)}
+              </Prompt>{' '}
               {[...acesos].map((i) => locais[i].nome).join(' · ')}
               {fixa === tecnologia.nome && <span className="text-discreto"> · {t.fixado}</span>}
             </>
           ) : (
             <>
-              <span className="text-discreto">renon@arquivo:~$ {t.dica}</span>{' '}
+              <span className="text-discreto">
+                {textos.prompt} {t.dica}
+              </span>{' '}
               <span className="text-tinta">{t.exemplo}</span>
             </>
           )}
@@ -203,7 +208,8 @@ function Legenda({
       <span className={acesos.size > 4 ? 'grid grid-cols-[auto_auto] gap-x-5' : 'grid'}>
         {[...acesos].map((i) => (
           <span key={i}>
-            N{numerar(i)} {locais[i].nome}
+            {textos.siglaDoNivel}
+            {numerar(i)} {locais[i].nome}
           </span>
         ))}
       </span>
@@ -220,7 +226,7 @@ function EscadaInteira({
   nivel: number | null;
   aoApontar: (nivel: number | null) => void;
 }) {
-  const { locais } = useConteudo();
+  const { locais, textos } = useConteudo();
   const medidas = useMemo(() => ({ niveis: locais.length, altura: ALTURA }), [locais]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const placas = useRef<(HTMLDivElement | null)[]>([]);
@@ -307,7 +313,7 @@ function EscadaInteira({
             ref={(el) => {
               placas.current[i] = el;
             }}
-            prefixo="N"
+            prefixo={textos.siglaDoNivel}
             n={numerar(i)}
             etiqueta={`${local.etiqueta} · ${local.nome}`}
             acesa={acesos.has(i)}

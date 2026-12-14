@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { useConteudo } from '@/content/contexto';
 import { NIVEIS } from '@/lib/escada/geometria';
 import { CASCATA, duracao, temposDoNivel, type Cascata } from '@/lib/escada/luzes';
+import { decimal } from '@/lib/numero';
 import { site, useSite } from '@/store/site';
 import { acender, type Escada } from './cascata';
 
@@ -28,7 +29,8 @@ export function PainelCascata({
   agulha: RefObject<HTMLElement | null>;
   className?: string;
 }) {
-  const t = useConteudo().textos.boot.cascata;
+  const { idioma, textos } = useConteudo();
+  const t = textos.boot.cascata;
   const valores = useSite((s) => s.cascata);
   const espera = useRef(0);
   useEffect(() => () => clearTimeout(espera.current), []);
@@ -53,8 +55,7 @@ export function PainelCascata({
     >
       <div className="flex justify-between gap-4 whitespace-nowrap uppercase">
         <span>
-          {t.aceso}{' '}
-          <b className="font-normal text-tinta">{(aceso / 1000).toFixed(1).replace('.', ',')} s</b>
+          {t.aceso} <b className="font-normal text-tinta">{decimal(aceso / 1000, 1, idioma)} s</b>
         </span>
         <span className="flex gap-4">
           <button

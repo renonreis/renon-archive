@@ -52,12 +52,21 @@ describe('consultarClima', () => {
 });
 
 describe('lerNumero', () => {
-  it.each(['60.000+', '+40%', '~20%', '100%'])('%s volta igual no fim da contagem', (texto) => {
-    const n = lerNumero(texto)!;
+  it.each([
+    ['60.000+', 'pt-BR', 60000],
+    ['60,000+', 'en', 60000],
+    ['4,5 anos', 'pt-BR', 4],
+    ['4.5 years', 'en', 4],
+    ['+40%', 'en', 40],
+    ['~20%', 'pt-BR', 20],
+    ['2M+', 'en', 2],
+  ])('%s (%s) volta igual no fim da contagem', (texto, idioma, valor) => {
+    const n = lerNumero(texto, idioma)!;
+    expect(n.valor).toBe(valor);
     expect(n.formatar(n.valor)).toBe(texto);
   });
 
   it('ignora o que não é número', () => {
-    expect(lerNumero('AAA')).toBeNull();
+    expect(lerNumero('AAA', 'pt-BR')).toBeNull();
   });
 });

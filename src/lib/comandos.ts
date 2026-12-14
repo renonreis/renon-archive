@@ -9,24 +9,29 @@ export type Acao =
   | { tipo: 'dizer'; texto: Rico }
   | { tipo: 'dev' }
   | { tipo: 'reboot' }
+  /** A mesma página, no outro idioma. */
+  | { tipo: 'idioma' }
   | { tipo: 'jogando'; texto: Rico }
   | { tipo: 'nada' };
 
 /** Índice da opção "CV" no terminal do canal. */
 export const OPCAO_CV = 3;
 
+const lista = ({ comandos }: Conteudo) =>
+  (Object.keys(comandos) as IdComando[]).map((id) => ({ id, ...comandos[id] }));
+
 /** Entende uma linha digitada. Não toca em nada: quem executa é o componente. */
 export function interpretar(linha: string, conteudo: Conteudo): Acao {
   const [bruto = '', ...resto] = linha.trim().replace(/^\//, '').split(/\s+/);
-  const nome = normalizar(bruto) as IdComando;
+  const nome = normalizar(bruto);
   const argumento = resto.join(' ');
   const t = conteudo.textos.comandos;
   if (!nome) return { tipo: 'nada' };
 
-  switch (nome) {
+  switch (lista(conteudo).find((c) => c.nome === nome)?.id) {
     case 'ajuda': {
-      const lista = Object.keys(conteudo.comandos).map((c) => `**/${c}**`);
-      return { tipo: 'dizer', texto: `${lista.join(' · ')}\n${t.teclas}` };
+      const nomes = lista(conteudo).map((c) => `**/${c.nome}**`);
+      return { tipo: 'dizer', texto: `${nomes.join(' · ')}\n${t.teclas}` };
     }
     case 'topo':
       return { tipo: 'ir', cena: 0 };
@@ -69,8 +74,13 @@ export function interpretar(linha: string, conteudo: Conteudo): Acao {
       };
     case 'dev':
       return { tipo: 'dev' };
+    case 'idioma':
+      return { tipo: 'idioma' };
     default:
-      return { tipo: 'dizer', texto: `${t.desconhecido} /${bruto} · **/ajuda**` };
+      return {
+        tipo: 'dizer',
+        texto: `${t.desconhecido} /${bruto} · **/${conteudo.comandos.ajuda.nome}**`,
+      };
   }
 }
 
@@ -78,7 +88,5 @@ export function interpretar(linha: string, conteudo: Conteudo): Acao {
 export function sugerir(valor: string, conteudo: Conteudo) {
   if (/^\s*\S+\s/.test(valor)) return [];
   const inicio = normalizar(valor.trim().replace(/^\//, ''));
-  return (Object.entries(conteudo.comandos) as [IdComando, string][])
-    .filter(([id]) => id.startsWith(inicio))
-    .map(([id, descricao]) => ({ id, descricao }));
+  return lista(conteudo).filter(({ nome }) => nome.startsWith(inicio));
 }

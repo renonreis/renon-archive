@@ -43,3 +43,12 @@ Por que o site é feito assim. Os nomes dos componentes são os mesmos que apare
 - **Em Tecnologias a escada é outra**: 9 níveis em vez de 4. Cliente e produto contam como empresa
   (`locais`, em `pt.ts`), e cada tecnologia diz em `onde` os patamares que acende.
 - **O clima passa por `/api/clima`**, com cache de 15 minutos: a Open-Meteo não vê os visitantes.
+- **Dois idiomas, duas páginas**: português em `/`, inglês em `/en`. Ninguém é redirecionado pelo
+  idioma do navegador: quem recebe um link vê o que o link diz, e troca no alto da tela, no mesmo
+  ponto em que está. As âncoras (`#nivel-03`) são iguais nos dois; os comandos, não (`/anexos`,
+  `/side`).
+- **Trocar de idioma carrega outra página**, porque cada uma tem o próprio `<html lang>`. Pra não
+  parecer, o navegador prepara a outra quando o mouse chega no link (`speculationrules`, em
+  `Documento.tsx`) e troca com um esmaecimento (`@view-transition`). Onde não há suporte, é um link.
+- **O 404 traz os dois idiomas**: ele é um só, pronto desde o build, e um script de uma linha
+  escolhe qual aparece, pelo endereço.

@@ -54,7 +54,7 @@ export function Folha({ registro, aberta }: { registro: Registro; aberta: boolea
         />
       ))}
       <div className="absolute right-0 bottom-0 flex divide-x divide-traco border-t border-l border-traco bg-fundo text-nano tracking-[0.1em] text-discreto *:px-2.5 *:py-1.5 curto:*:py-1">
-        <div className="curto:hidden">ESC. —</div>
+        <div className="curto:hidden">{t.escala}</div>
         <div>
           {t.folha} <span className="text-tinta">{registro.folha}</span>
         </div>

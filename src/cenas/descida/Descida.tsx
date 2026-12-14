@@ -46,7 +46,7 @@ const PASSADA = 9;
 const ALVO = 100;
 
 export function Descida() {
-  const { niveis, registros, textos } = useConteudo();
+  const { idioma, niveis, registros, textos } = useConteudo();
   const t = textos.descida;
   const abrir = useAbrir();
   const palco = useRef<HTMLDivElement>(null);
@@ -186,7 +186,8 @@ export function Descida() {
       rascunho: {
         tempo: parado ? 0 : agora,
         setaX: SETA_X,
-        rotulos: niveis.map((n) => n.n),
+        rotulos: niveis.map((n) => textos.siglaDoNivel + n.n),
+        idioma,
         textos: { aqui: t.aqui, degraus: t.degraus },
       },
     });
