@@ -36,14 +36,13 @@ function Conteudo({ nivel, lado }: { nivel: Nivel; lado?: 'antes' | 'depois' }) 
       >
         <span className="text-ambar">
           {t.nivel} {nivel.n} · {nivel.area}
-        </span>
+        </span>{' '}
         <span className="text-discreto max-[400px]:hidden">{t.rotulo}</span>
       </div>
       <div data-spec="<Ano /> · serif 160/128 · scramble" className="flex items-end gap-5">
-        <Ano valor={nivel.ano} ativo={!lado} />
+        <Ano valor={nivel.ano} ativo={!lado} />{' '}
         <span className="pb-1.5 leading-[18px] tracking-[0.08em] text-apoio">
-          {nivel.inicio}
-          <br />→ {nivel.fim}
+          {nivel.inicio} <br />→ {nivel.fim}
         </span>
       </div>
       <div data-spec="<Conteudo /> · serif 46/48 · mono 14/24">
@@ -105,8 +104,7 @@ function Projetos({ nivel }: { nivel: Extract<Nivel, { papel: string }> }) {
   return (
     <div data-spec="<Projetos /> · serif 26 · mono 12">
       <div className="flex justify-between border-b border-linha pb-2 text-micro tracking-[0.12em] text-discreto uppercase">
-        <span>{nivel.projetosRotulo}</span>
-        <span>{nivel.papel}</span>
+        <span>{nivel.projetosRotulo}</span> <span>{nivel.papel}</span>
       </div>
       <ul onPointerLeave={apontar(null)}>
         {nivel.projetos.map((projeto) => (
@@ -123,10 +121,10 @@ function Projetos({ nivel }: { nivel: Extract<Nivel, { papel: string }> }) {
               onBlur={apontar(null)}
               className={LINHA}
             >
-              <span className="text-discreto apertado:hidden">{projeto.anos}</span>
+              <span className="text-discreto apertado:hidden">{projeto.anos}</span>{' '}
               <span className="font-serif text-[22px]/6 text-tinta transition-colors group-hover:text-ambar group-focus-visible:text-ambar group-data-apontada:text-ambar md:text-[26px]/7">
                 {projeto.nome}
-              </span>
+              </span>{' '}
               <span className="text-apoio max-md:col-start-2 max-md:row-start-2 apertado:col-start-2 apertado:row-start-1">
                 {projeto.resumo}
               </span>
@@ -146,24 +144,26 @@ function Ano({ valor, ativo }: { valor: string; ativo: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!ativo || !ref.current || movimentoReduzido()) return;
-    const animacao = animate(ref.current, {
+    const el = ref.current;
+    const limpar = () => {
+      el.textContent = '';
+    };
+    el.textContent = valor;
+    const animacao = animate(el, {
       textContent: scrambleText({ text: valor, chars: '0-9' }),
       duration: 420,
+      onComplete: limpar,
     });
     return () => {
-      animacao.revert();
+      animacao.cancel();
+      limpar();
     };
   }, [valor, ativo]);
   return (
-    <span className="font-serif text-[84px]/[70px] tracking-[-0.03em] md:text-[160px]/[128px]">
-      <span className="sr-only">{valor}</span>
-      {/* a cópia invisível segura a largura: as datas ao lado não dançam */}
-      <span aria-hidden className="relative block whitespace-nowrap">
-        <span className="invisible">{valor}</span>
-        <span ref={ref} className="absolute top-0 left-0">
-          {valor}
-        </span>
-      </span>
+    <span className="relative block font-serif text-[84px]/[70px] tracking-[-0.03em] whitespace-nowrap md:text-[160px]/[128px]">
+      {/* enquanto rola, o ano certo fica transparente e segura a largura: as datas não dançam */}
+      <span className="has-[+:not(:empty)]:opacity-0">{valor}</span>
+      <span ref={ref} aria-hidden className="absolute top-0 left-0" />
     </span>
   );
 }

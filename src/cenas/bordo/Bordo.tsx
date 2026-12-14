@@ -76,13 +76,13 @@ export function Bordo() {
                 className="w-19 shrink-0 text-[13px] tracking-[0.06em] text-ambar"
               >
                 {entrada.data}
-              </time>
+              </time>{' '}
               <span
                 className={`order-3 basis-full font-serif text-[21px]/[27px] md:order-none md:flex-1 md:basis-auto md:text-[24px]/[29px] curto:text-[21px]/[26px] ${atual ? 'text-tinta' : 'text-apoio'}`}
               >
                 <span data-decifra>{entrada.texto}</span>
                 {atual && <Cursor />}
-              </span>
+              </span>{' '}
               <a
                 href={`#nivel-${nivel.n}`}
                 className="ml-auto shrink-0 py-2 text-nano tracking-[0.12em] whitespace-nowrap text-discreto uppercase transition-colors hover:text-ambar focus-visible:text-ambar md:w-[150px] md:py-0 md:text-right"

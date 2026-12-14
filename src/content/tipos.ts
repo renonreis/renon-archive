@@ -417,6 +417,8 @@ export interface Conteudo {
       rotulo: string;
       titulo: string;
       convite: string;
+      /** O e-mail vem em seguida, escrito por extenso. */
+      disponivel: string;
       abrir: string;
       escolha: string;
       opcoes: readonly { nome: string; detalhe: string; comando: string }[];

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { Enfeite } from '@/componentes/Enfeite';
 import { useConteudo } from '@/content/contexto';
 import { formatarProfundidade } from '@/lib/escada/profundidade';
 import { site, useSite } from '@/store/site';
@@ -32,7 +33,9 @@ export function Regua() {
       data-spec="<Regua />"
       className="absolute! top-[104px] right-margem bottom-24 hidden w-[92px] text-micro tracking-[0.1em] text-discreto lg:block"
     >
-      <span className="absolute -top-6 right-0">{textos.descida.profundidade}</span>
+      <span className="absolute -top-6 right-0">
+        <Enfeite>{textos.descida.profundidade}</Enfeite>
+      </span>
       <span className="absolute inset-y-0 right-0 w-px bg-linha" />
       {niveis.map((nivel, i) => (
         <span
@@ -41,7 +44,7 @@ export function Regua() {
           style={{ top: `${(i / (niveis.length - 1)) * 100}%` }}
           className="group absolute right-0 flex -translate-y-1/2 items-center gap-2 transition-colors duration-300 data-acesa:text-ambar"
         >
-          {nivel.etiqueta}
+          <Enfeite>{nivel.etiqueta}</Enfeite>
           <i className="h-px w-3.5 origin-right scale-x-57 bg-traco transition-[scale,background-color] duration-300 group-data-acesa:scale-x-100 group-data-acesa:scale-y-200 group-data-acesa:bg-ambar" />
         </span>
       ))}

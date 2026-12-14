@@ -10,6 +10,8 @@
 @custom-variant apertado (@media (width < 961px) and (height < 700px));
 /* onde cabe um registro inteiro: aí a cena prende na tela */
 @custom-variant palco (@media (width >= 1181px) and (height >= 620px));
+/* onde a ficha do Sobre, que é a cena com mais texto, precisa encolher */
+@custom-variant ficha (@media (width >= 961px) and (height < 880px));
 
 /* onde o painel do modo dev cabe em cima do título do boot, e onde não cabe */
 @custom-variant alto (@media (width >= 961px) and (height >= 740px));

@@ -5,10 +5,11 @@ import { ConteudoProvider } from '@/content/contexto';
 import type { Conteudo } from '@/content/tipos';
 import { fontes } from './fontes';
 import './globals.css';
+import { SITE } from './perfil';
 
 /** O que os buscadores e as redes leem. Cada layout raiz publica o do seu idioma. */
 export const metadados = ({ caminho, meta }: Conteudo, locale: string): Metadata => ({
-  metadataBase: new URL('https://renon.dev'),
+  metadataBase: new URL(SITE),
   title: meta.titulo,
   description: meta.descricao,
   alternates: { canonical: caminho, languages: enderecos },

@@ -8,18 +8,10 @@ import { Operador } from '@/cenas/operador/Operador';
 import type { Conteudo } from '@/content/tipos';
 import { Moldura } from '@/moldura/Moldura';
 import { Projetos } from '@/projetos/Projetos';
+import { perfil } from './perfil';
 
 /** A página inteira. Cada idioma monta esta mesma peça com o seu conteúdo. */
 export function Arquivo({ conteudo }: { conteudo: Conteudo }) {
-  const pessoa = {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: 'Renon Reis',
-    jobTitle: 'Senior Software Engineer & Tech Lead',
-    url: 'https://renon.dev',
-    address: { '@type': 'PostalAddress', addressLocality: 'Curitiba', addressCountry: 'BR' },
-    sameAs: [conteudo.contato.linkedin, conteudo.contato.github],
-  };
   return (
     <>
       <a
@@ -41,7 +33,9 @@ export function Arquivo({ conteudo }: { conteudo: Conteudo }) {
       <Moldura />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pessoa).replaceAll('<', '\\u003c') }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(perfil(conteudo)).replaceAll('<', '\\u003c'),
+        }}
       />
     </>
   );

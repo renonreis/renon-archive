@@ -39,7 +39,7 @@ export const en: Conteudo = {
   meta: {
     titulo: pt.meta.titulo,
     descricao:
-      'Renon Reis, Senior Software Engineer and Tech Lead. Ten years of interfaces, and everything that holds them up.',
+      'Renon Reis, Senior Software Engineer and Tech Lead. I lead squads in React, Next.js and TypeScript, with projects for Sicredi, Printi and Contabilizei.',
   },
   cenas: ['Home', 'Career', 'Side projects', 'Logs', 'Stack', 'About', 'Contact'],
 
@@ -463,6 +463,11 @@ export const en: Conteudo = {
         '“I started coding back when all of this was still a *table,* from the PHP underworld to *why is there JavaScript in the CSS?*”',
       linhas: [
         {
+          rotulo: 'WHO',
+          texto:
+            'Renon Reis is a Senior Software Engineer and Tech Lead in Curitiba, Brazil. Ten years into building interfaces, now leading squads in React and TypeScript at Raio, on projects such as Sicredi’s transaction history.',
+        },
+        {
           rotulo: 'SPARE TIME',
           texto:
             'Games, shows and movies. Sometimes I go on an adventure, like walking out to buy bread.',
@@ -493,6 +498,7 @@ export const en: Conteudo = {
       rotulo: 'FILE 06 · CONTACT',
       titulo: 'Write to me.',
       convite: 'A project, an idea or a show to watch.',
+      disponivel: 'Available for work:',
       abrir: 'open channel --to you',
       escolha: 'choose 1–4',
       opcoes: [

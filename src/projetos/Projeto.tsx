@@ -53,9 +53,9 @@ export function Projeto({
           >
             {comando}
           </span>
-        </span>
+        </span>{' '}
         <span className="flex items-center gap-7">
-          <span className="hidden text-micro tracking-[0.1em] text-ambar lg:inline">{r.meta}</span>
+          <span className="hidden text-micro tracking-[0.1em] text-ambar lg:inline">{r.meta}</span>{' '}
           <button
             type="button"
             onClick={fecharProjeto}

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ASSUNTOS, perfil } from '@/app/perfil';
+import { GET as llms } from '@/app/llms.txt/route';
 import { conteudos } from '@/content';
 import type { Caixa } from '@/content/tipos';
 import { OPCAO_CV } from '@/lib/comandos';
@@ -79,6 +81,12 @@ describe.each(Object.entries(conteudos))('conteúdo %s', (_, c) => {
     expect(new Set(nomes).size).toBe(nomes.length);
   });
 
+  it('os dados estruturados só citam tecnologias que estão no inventário', () => {
+    const nomes = c.inventario.flatMap((camada) => camada.tecnologias.map((t) => t.nome));
+    for (const assunto of ASSUNTOS) expect(nomes).toContain(assunto);
+    expect(perfil(c).mainEntity.email).toBe(c.contato.email);
+  });
+
   it('o canal tem as quatro opções, e a do CV está onde /cv procura', () => {
     expect(c.textos.canal.opcoes).toHaveLength(4);
     expect(c.textos.canal.opcoes[OPCAO_CV].nome).toMatch(/cv|résumé|resume/i);
@@ -112,6 +120,14 @@ function folhas(valor: unknown, caminho = ''): [string, unknown][] {
   if (typeof valor !== 'object' || valor === null) return [[caminho, valor]];
   return Object.entries(valor).flatMap(([k, v]) => folhas(v, caminho ? `${caminho}.${k}` : k));
 }
+
+it('o llms.txt cita todas as empresas e projetos, sem marcação sobrando', async () => {
+  const texto = await llms().text();
+  for (const { nome } of [...conteudos.en.niveis, ...conteudos.en.registros])
+    expect(texto).toContain(`[${nome}, `);
+  expect(texto).toContain(conteudos.en.contato.email);
+  expect(texto).not.toMatch(/\*|undefined|\u00a0/);
+});
 
 describe('o inglês acompanha o português', () => {
   const { pt, en } = conteudos;

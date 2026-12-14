@@ -26,12 +26,12 @@ export function Topo() {
             {textos.marca}
           </b>{' '}
           <span className="max-[380px]:hidden">· renon.dev</span>
-        </a>
+        </a>{' '}
         <span className="hidden md:block group-data-sobre-ambar:**:[b]:text-fundo">
           <Painel />
-        </span>
+        </span>{' '}
         <span className="flex gap-4 max-[380px]:gap-3 sm:gap-5">
-          <Idioma />
+          <Idioma />{' '}
           <a href={contato.cv[0].url} target="_blank" rel="noopener" className={LINK}>
             {textos.curriculo}{' '}
             <span aria-hidden className="text-ambar group-data-sobre-ambar:text-fundo">

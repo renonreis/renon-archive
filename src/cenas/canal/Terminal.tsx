@@ -57,7 +57,7 @@ export function Terminal() {
           <>
             <span>
               <span className="text-ambar">[{i + 1}]</span> {opcao.nome}
-            </span>
+            </span>{' '}
             <span className="text-discreto">{opcao.detalhe}</span>
           </>
         );

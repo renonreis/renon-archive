@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useConteudo } from '@/content/contexto';
 import type { Aresta, Caixa, Cota, No, PranchaSpec } from '@/content/tipos';
 
@@ -121,10 +122,10 @@ function Usuario({ rotulo, sub, x, y }: { rotulo: string; sub: string; x: number
       <g textAnchor="middle" fontSize="9.5" letterSpacing="1">
         <text x={x} y={y + 30} className="fill-apoio">
           {rotulo}
-        </text>
+        </text>{' '}
         <text x={x} y={y + 42} className="fill-discreto">
           {sub}
-        </text>
+        </text>{' '}
       </g>
     </g>
   );
@@ -189,17 +190,18 @@ function Peca({
           className={ambar ? 'fill-ambar' : 'fill-tinta'}
         >
           {titulo}
-        </text>
+        </text>{' '}
         {linhas.map((linha, j) => (
-          <text
-            key={j}
-            x={x + 12}
-            y={y + 41 + j * 15}
-            fontSize="11"
-            className={linha.forte ? 'fill-tinta' : 'fill-apoio'}
-          >
-            {linha.texto}
-          </text>
+          <Fragment key={j}>
+            <text
+              x={x + 12}
+              y={y + 41 + j * 15}
+              fontSize="11"
+              className={linha.forte ? 'fill-tinta' : 'fill-apoio'}
+            >
+              {linha.texto}
+            </text>{' '}
+          </Fragment>
         ))}
         {no.nota && (
           <g className="mais">
@@ -230,7 +232,7 @@ function Encaixe({ rotulo, caixa: [x, y, w, h] }: { rotulo: string; caixa: Caixa
       />
       <text x={x + 8} y={y + h / 2 + 3.5} fontSize="9.5" className="fill-ambar">
         {rotulo}
-      </text>
+      </text>{' '}
     </g>
   );
 }
@@ -249,7 +251,7 @@ function Medida({ cota, inicio }: { cota: Cota; inicio: number }) {
         <g className="surge" textAnchor="middle" style={em(inicio + 0.2)}>
           <text x={x} y={y2 + 19} fontSize="13" className="fill-ambar">
             {cota.texto}
-          </text>
+          </text>{' '}
           {cota.sub && (
             <text x={x} y={y2 + 31} fontSize="9.5" letterSpacing="1" className="fill-discreto">
               {cota.sub}
@@ -281,7 +283,7 @@ function Medida({ cota, inicio }: { cota: Cota; inicio: number }) {
         style={em(inicio + 0.2)}
       >
         {cota.texto}
-      </text>
+      </text>{' '}
     </>
   );
 }
