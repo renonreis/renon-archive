@@ -4,16 +4,20 @@ on:
   pull_request:
 
 permissions: { contents: read }
-concurrency: { group: 'ci-${{ github.ref }}', cancel-in-progress: true }
+# Numa PR, um push novo cancela o teste anterior. Na main nada é cancelado: pode haver deploy no meio.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   qualidade:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
@@ -24,6 +28,71 @@ jobs:
       - run: pnpm orcamento
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with: { name: playwright-report, path: playwright-report }
+
+  # Na PR, monta e testa. Só a main guarda a imagem no registro.
+  imagem:
+    needs: qualidade
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read, packages: write }
+    env:
+      IMAGEM: ghcr.io/renonreis/renon-archive
+      VERSAO: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: |
+            ${{ env.IMAGEM }}:${{ env.VERSAO }}
+            ${{ env.IMAGEM }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Subir como na VPS
+        run: |
+          docker network create proxy
+          docker compose -f deploy/compose.yml up -d --wait --wait-timeout 60
+          docker compose -f deploy/compose.yml exec -T site wget -qO- http://127.0.0.1:3000/ | grep -q 'Renon Reis'
+      - name: Registro do contêiner
+        if: failure()
+        run: docker compose -f deploy/compose.yml logs
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Guardar no registro
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker push --all-tags "$IMAGEM"
+
+  # A chave só sabe pedir uma versão: o que roda na VPS é deploy/publicar.sh, instalado lá.
+  publicar:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.VPS_PRONTA == 'sim'
+    needs: imagem
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: producao, url: 'https://renon.dev' }
+    concurrency: { group: producao, cancel-in-progress: false }
+    permissions: {}
+    steps:
+      - name: Publicar na VPS
+        env:
+          CHAVE: ${{ secrets.VPS_CHAVE }}
+          SERVIDOR: ${{ secrets.VPS_SERVIDOR }}
+          IDENTIDADE: ${{ secrets.VPS_IDENTIDADE }}
+          USUARIO: ${{ secrets.VPS_USUARIO }}
+          PORTA: ${{ secrets.VPS_PORTA }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/chave
+          printf '%s\n' "$IDENTIDADE" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/chave -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -p "$PORTA" "$USUARIO@$SERVIDOR" "$GITHUB_SHA"

@@ -1,0 +1,31 @@
+# Vive em /opt/renon-archive, na VPS, ao lado do site antigo (/opt/renon.dev), que não é tocado.
+# VERSAO e NO_AR vêm do .env da mesma pasta, escrito por publicar.sh e no-ar.sh.
+name: renon-archive
+
+services:
+  site:
+    image: ghcr.io/renonreis/renon-archive:${VERSAO:?}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, '/app/.next/cache:uid=1000,gid=1000']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 384m
+    logging: { driver: json-file, options: { max-size: 10m, max-file: '3' } }
+    networks: [proxy]
+    labels:
+      traefik.enable: '${NO_AR:-false}'
+      traefik.docker.network: proxy
+      # Prioridade maior que a do site antigo: com os dois ligados, quem responde é este.
+      traefik.http.routers.renon-archive.rule: Host(`renon.dev`) || Host(`www.renon.dev`)
+      traefik.http.routers.renon-archive.priority: '1000'
+      traefik.http.routers.renon-archive.entrypoints: websecure
+      traefik.http.routers.renon-archive.tls.certresolver: letsencrypt
+      traefik.http.routers.renon-archive.middlewares: renon-archive-www
+      traefik.http.middlewares.renon-archive-www.redirectregex.regex: ^https://www\.renon\.dev/(.*)
+      traefik.http.middlewares.renon-archive-www.redirectregex.replacement: https://renon.dev/$${1}
+      traefik.http.middlewares.renon-archive-www.redirectregex.permanent: 'true'
+      traefik.http.services.renon-archive.loadbalancer.server.port: '3000'
+
+networks:
+  proxy: { external: true }
