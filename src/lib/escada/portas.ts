@@ -1,5 +1,5 @@
 import type { Nivel } from '@/content/tipos';
-import { anguloDoNivel, RAIO_PAREDE } from './geometria';
+import { anguloDoNivel, PATAMAR, RAIO_PAREDE } from './geometria';
 
 /*
  * Os projetos de uma empresa: portas na parede do poço, ligadas ao patamar por passarelas.
@@ -16,8 +16,8 @@ export const MEIA_PASSARELA = 0.12;
 export const ENTREABERTA = 0.3;
 /** Quanto a câmera gira pra ver as portas: o patamar vai pro fundo, à direita. */
 export const GIRO_PORTAS = -2.06;
-/** Ângulo entre uma porta e a seguinte: três cabem na largura do patamar. */
-const VAO = 0.37;
+/** Ângulo entre uma porta e a seguinte: com três, as passarelas vão de uma quina à outra do patamar. */
+const VAO = PATAMAR / 2 - MEIA_PASSARELA;
 
 export interface Portas {
   nivel: number;

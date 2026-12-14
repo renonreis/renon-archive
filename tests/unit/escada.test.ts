@@ -77,6 +77,38 @@ describe('geometria', () => {
     for (let i = 0; i < 9; i++) expect(patamares).toContain(i);
   });
 
+  it.each([undefined, { niveis: 9, altura: 4.5 }])('nenhuma ponta da escada fica solta', (m) => {
+    type P = number[];
+    const trechos = obterGeometria(m).escada.flatMap(({ id, pontos }) =>
+      Array.from({ length: pontos.length / 3 - 1 }, (_, i) => ({
+        id,
+        a: pontos.slice(i * 3, i * 3 + 3),
+        b: pontos.slice(i * 3 + 3, i * 3 + 6),
+      })),
+    );
+    const distancia = (p: P, a: P, b: P) => {
+      const ab = b.map((v, i) => v - a[i]);
+      const t = ab.reduce((soma, v, i) => soma + v * (p[i] - a[i]), 0) / Math.hypot(...ab) ** 2;
+      const k = Math.min(1, Math.max(0, t));
+      return Math.hypot(...p.map((v, i) => v - a[i] - ab[i] * k));
+    };
+    const soltas = obterGeometria(m).escada.flatMap(({ id, pontos }) => {
+      const [a, b] = [pontos.slice(0, 3), pontos.slice(-3)];
+      // anel completo não tem ponta
+      if (Math.hypot(...a.map((v, i) => v - b[i])) < 0.01) return [];
+      return [a, b].filter(
+        (ponta) =>
+          !trechos.some(
+            (t) =>
+              t.id !== id &&
+              Math.abs(ponta[1] - (t.a[1] + t.b[1]) / 2) < Math.abs(t.a[1] - t.b[1]) / 2 + 0.01 &&
+              distancia(ponta, t.a, t.b) < 0.01,
+          ),
+      );
+    });
+    expect(soltas).toEqual([]);
+  });
+
   it('não gera coordenada inválida', () => {
     const numeros = JSON.stringify(obterGeometria(), (_, v) =>
       ArrayBuffer.isView(v) ? Array.from(v as Float32Array) : v,
