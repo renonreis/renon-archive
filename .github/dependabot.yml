@@ -1,8 +1,11 @@
+# Versão principal nova (Node, TypeScript, Next…) é decisão nossa: aqui só entram as menores.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: monthly }
+    ignore:
+      - { dependency-name: '*', update-types: ['version-update:semver-major'] }
     groups:
       menores: { update-types: [minor, patch] }
   - package-ecosystem: github-actions
@@ -10,6 +13,3 @@ updates:
     schedule: { interval: monthly }
     groups:
       actions: { patterns: ['*'] }
-  - package-ecosystem: docker
-    directory: /
-    schedule: { interval: monthly }
