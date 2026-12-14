@@ -5,7 +5,8 @@ set -eu
 cd "${PASTA:-/opt/renon-archive}"
 
 nova=${1:-}
-printf '%s' "$nova" | grep -Eqx '[0-9a-f]{40}' || { echo "versão inválida" >&2; exit 2; }
+case $nova in *[!0-9a-f]*) nova= ;; esac
+[ ${#nova} -eq 40 ] || { echo "versão inválida" >&2; exit 2; }
 
 exec 9>.trava
 flock -w 300 9
