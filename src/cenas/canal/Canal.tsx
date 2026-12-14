@@ -18,7 +18,7 @@ export function Canal() {
       className="parada relative grid cena content-center gap-10 bg-ambar text-fundo md:grid-cols-[minmax(0,1fr)_420px] md:gap-16"
     >
       <div>
-        <Rotulo className="text-fundo/75!">{t.rotulo}</Rotulo>
+        <Rotulo className="text-fundo!">{t.rotulo}</Rotulo>
         <h2
           id="canal-titulo"
           className="mt-5 mb-4.5 font-serif text-[64px]/15 tracking-[-0.03em] md:text-[104px]/24 lg:text-[136px]/30"
@@ -28,7 +28,7 @@ export function Canal() {
         <p className="font-serif text-[28px]/8 italic md:text-[44px]/12">{t.convite}</p>
       </div>
       <Terminal />
-      <footer className="border-t border-fundo/22 pt-3.5 text-right text-micro tracking-[0.1em] text-fundo/75 uppercase md:absolute md:inset-x-margem md:bottom-26">
+      <footer className="border-t border-fundo/22 pt-3.5 text-right text-micro tracking-[0.1em] text-fundo uppercase md:absolute md:inset-x-margem md:bottom-26">
         renon.dev · 2026
       </footer>
     </section>

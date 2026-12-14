@@ -8,7 +8,10 @@ const VEU = 22;
  * que a folha já cobriu, e diz se ela passou do meio de cada uma (aí o texto escurece).
  */
 export function pintarBarras(canal: HTMLElement | null) {
-  const y = canal?.getBoundingClientRect().top ?? Infinity;
+  const borda = canal?.getBoundingClientRect().top ?? Infinity;
+  // a rolagem para em pixel inteiro e a cena pode começar numa fração: a até 1px do alto,
+  // ela já chegou, e a sobra seria uma linha escura em cima da tela
+  const y = borda <= 1 ? 0 : borda;
   const [topo, rodape] = [...document.querySelectorAll<HTMLElement>('.barra')].map((barra) => ({
     barra,
     tinta: barra.querySelector<HTMLElement>('.barra-ambar')!,

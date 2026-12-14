@@ -19,7 +19,7 @@ export function Topo() {
       className="barra group fixed inset-x-0 top-0 z-20 px-margem pt-3.5 md:pt-6"
     >
       <i aria-hidden className="barra-ambar" />
-      <div className="flex items-center justify-between gap-4 border-b border-linha pb-3.5 text-micro tracking-[0.1em] whitespace-nowrap text-discreto uppercase transition-colors duration-150 group-data-sobre-ambar:border-fundo/22 group-data-sobre-ambar:text-fundo/75">
+      <div className="flex items-center justify-between gap-4 border-b border-linha pb-3.5 text-micro tracking-[0.1em] whitespace-nowrap text-discreto uppercase transition-colors duration-150 group-data-sobre-ambar:border-fundo/22 group-data-sobre-ambar:text-fundo">
         <a href="#boot" className="hover:[&_b]:text-ambar">
           <b className="font-normal text-tinta transition-colors group-data-sobre-ambar:text-fundo!">
             {textos.marca}

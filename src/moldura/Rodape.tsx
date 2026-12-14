@@ -13,7 +13,7 @@ const Tecla = ({ children, ambar = false }: { children: ReactNode; ambar?: boole
 );
 
 const botao =
-  'hover:text-tinta group-data-sobre-ambar:hover:text-fundo -my-3 py-3 transition-colors';
+  'hover:text-tinta group-data-sobre-ambar:hover:text-fundo/75 -my-3 py-3 transition-colors';
 
 export function Rodape() {
   const { cenas, registros, textos } = useConteudo();
@@ -31,7 +31,7 @@ export function Rodape() {
       className="barra barra-embaixo group fixed inset-x-0 bottom-0 z-20 px-margem pb-[max(14px,env(safe-area-inset-bottom))] md:pb-5.5"
     >
       <i aria-hidden className="barra-ambar" />
-      <div className="flex items-center justify-between gap-4 border-t border-linha pt-3.5 text-micro tracking-[0.1em] whitespace-nowrap text-discreto uppercase transition-colors duration-150 group-data-sobre-ambar:border-fundo/22 group-data-sobre-ambar:text-fundo/75 max-[380px]:tracking-normal">
+      <div className="flex items-center justify-between gap-4 border-t border-linha pt-3.5 text-micro tracking-[0.1em] whitespace-nowrap text-discreto uppercase transition-colors duration-150 group-data-sobre-ambar:border-fundo/22 group-data-sobre-ambar:text-fundo max-[380px]:tracking-normal">
         <nav
           aria-label={textos.navegacao}
           className="hidden gap-4 md:flex min-[1240px]:gap-5 min-[1400px]:gap-6"
@@ -41,7 +41,7 @@ export function Rodape() {
               key={nome}
               href={`#${CENAS[i]}`}
               aria-current={i === cena || undefined}
-              className="-my-3 py-3 underline-offset-4 transition-colors hover:text-tinta group-data-sobre-ambar:hover:text-fundo aria-current:text-ambar group-data-sobre-ambar:aria-current:text-fundo group-data-sobre-ambar:aria-current:underline"
+              className="-my-3 py-3 underline-offset-4 transition-colors hover:text-tinta group-data-sobre-ambar:hover:text-fundo/75 aria-current:text-ambar group-data-sobre-ambar:aria-current:text-fundo group-data-sobre-ambar:aria-current:underline"
             >
               0{i} {/* entre 961 e 1239 só a cena atual mostra o nome */}
               <span className="sr-only in-aria-current:not-sr-only min-[1240px]:not-sr-only">
