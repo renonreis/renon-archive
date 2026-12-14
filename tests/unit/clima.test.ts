@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { lerClima } from '@/lib/clima';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { consultarClima, lerClima } from '@/lib/clima';
 import { lerNumero } from '@/lib/numero';
 
 const atual = {
@@ -26,6 +26,28 @@ describe('lerClima', () => {
     ['sem hora', { current: { ...atual, time: undefined } }],
   ])('recusa resposta %s', (_, json) => {
     expect(() => lerClima(json)).toThrow();
+  });
+});
+
+describe('consultarClima', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('depois de uma falha, espera um minuto antes de consultar de novo', async () => {
+    vi.useFakeTimers();
+    const busca = vi.fn(async () => new Response(null, { status: 429 }));
+    vi.stubGlobal('fetch', busca);
+
+    await expect(consultarClima()).rejects.toThrow('429');
+    await expect(consultarClima()).rejects.toThrow('há pouco');
+    expect(busca).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(60_000);
+    busca.mockResolvedValue(Response.json({ current: atual }));
+    await expect(consultarClima()).resolves.toMatchObject({ temperatura: 22 });
+    expect(busca).toHaveBeenCalledTimes(2);
   });
 });
 
