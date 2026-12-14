@@ -131,5 +131,14 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$CHAVE" > ~/.ssh/chave
           printf '%s\n' "$IDENTIDADE" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/chave -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            -p "$PORTA" "$USUARIO@$SERVIDOR" "$GITHUB_SHA"
+          for tentativa in 1 2 3; do
+            saida=0
+            ssh -i ~/.ssh/chave -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+              -o ConnectTimeout=20 -o ServerAliveInterval=15 \
+              -p "$PORTA" "$USUARIO@$SERVIDOR" "$GITHUB_SHA" || saida=$?
+            # 255 é o SSH sem conexão. Qualquer outro número é a resposta do publicar.sh: não repete.
+            [ "$saida" -eq 255 ] || exit "$saida"
+            echo "sem conexão com a VPS (tentativa $tentativa de 3)"
+            sleep 15
+          done
+          exit 255
