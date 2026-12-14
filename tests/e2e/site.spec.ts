@@ -189,6 +189,28 @@ test('nos anexos, a porta do servidor abre por dentro e fecha sem perder o foco'
   await expect(page.locator('nav a[href="#anexos"]')).toHaveAttribute('aria-current', 'true');
 });
 
+for (const [width, height] of [
+  [1440, 900],
+  [1101, 800],
+  [1024, 1366],
+  [961, 800],
+  [768, 1024],
+  [320, 800],
+])
+  test(`em ${width}x${height} a sala do servidor não corta nenhuma máquina`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await abrir(page, '#anexos');
+    const sala = page.getByRole('region', { name: /Meu servidor/ });
+    await page.locator('[aria-controls=sala-servidor]').click();
+    await expect(sala).toBeVisible();
+    const cortadas = await sala.evaluate((el) =>
+      [el, ...el.querySelectorAll('li')]
+        .filter((e) => e.scrollHeight - e.clientHeight > 1)
+        .map((e) => e.textContent),
+    );
+    expect(cortadas).toEqual([]);
+  });
+
 test('a sala da Softlan mostra o caminho do dado sem cortar nada', async ({ page }) => {
   await abrir(page, '#anexos');
   const sala = page.getByRole('region', { name: /Softlan/ });

@@ -21,8 +21,8 @@ export function Servidor(props: PropsDaSala) {
         </div>
       }
     >
-      <ul className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[auto_minmax(min-content,1.2fr)_minmax(min-content,1fr)_minmax(min-content,1fr)] gap-2 p-2.5 sm:gap-3 sm:p-4 curto:gap-2 curto:p-3">
-        <li className="col-span-2 flex items-center justify-between gap-3 border border-apoio px-3 py-2 text-nano tracking-[0.08em] whitespace-nowrap text-tinta max-[360px]:gap-2 max-[360px]:px-2 sm:text-micro curto:py-1.5">
+      <ul className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[auto_minmax(min-content,1.2fr)_minmax(min-content,1fr)_minmax(min-content,1fr)] gap-2 p-2.5 sm:gap-3 sm:p-4 justo:gap-2 justo:p-3">
+        <li className="col-span-2 flex items-center justify-between gap-3 border border-apoio px-3 py-2 text-nano tracking-[0.08em] whitespace-nowrap text-tinta max-[360px]:gap-2 max-[360px]:px-2 sm:text-micro justo:py-1.5">
           <span className="uppercase">{servidor.porta.nome}</span>
           <span className="tracking-normal text-apoio">
             {servidor.porta.nota}
@@ -49,7 +49,7 @@ function Caixa({ maquina: m }: { maquina: Maquina }) {
   const apagado = aqui ? '' : 'text-apoio';
   return (
     <li
-      className={`flex min-h-0 min-w-0 flex-col justify-between overflow-hidden px-3 py-2 max-[360px]:px-2 max-[360px]:py-1.5 sm:px-4 sm:py-3 curto:py-2 ${ESTILOS[m.estilo ?? 'comum']}`}
+      className={`flex min-h-0 min-w-0 flex-col justify-between overflow-hidden px-3 py-2 max-[360px]:px-2 max-[360px]:py-1.5 sm:px-4 sm:py-3 justo:py-2 ${ESTILOS[m.estilo ?? 'comum']}`}
     >
       <span
         className={`flex justify-between gap-2 text-nano tracking-[0.08em] uppercase sm:text-micro ${apagado}`}
@@ -59,7 +59,7 @@ function Caixa({ maquina: m }: { maquina: Maquina }) {
       </span>
       <span className="flex flex-wrap items-baseline gap-x-2.5">
         <span
-          className={`font-serif leading-none whitespace-nowrap ${aqui ? 'text-[34px] sm:text-[40px] curto:text-[32px]' : 'text-[22px] sm:text-[28px] curto:text-[23px]'}`}
+          className={`font-serif leading-none whitespace-nowrap ${aqui ? 'text-[34px] sm:text-[40px] justo:text-[32px]' : 'text-[22px] sm:text-[28px] justo:text-[23px]'}`}
         >
           {m.url ? (
             <a
