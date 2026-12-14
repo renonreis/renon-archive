@@ -33,11 +33,25 @@ export function lerClima(json: unknown): Clima {
   return { temperatura: Math.round(temperatura), umidade: Math.round(umidade), codigo, hora };
 }
 
+const ESPERA = 60_000;
+let voltaEm = 0;
+
+/** Consulta a Open-Meteo. Se ela falhar, ninguém tenta de novo por um minuto. */
+export async function consultarClima(): Promise<Clima> {
+  if (Date.now() < voltaEm) throw new Error('Open-Meteo falhou há pouco');
+  try {
+    const resposta = await fetch(URL_CURITIBA, { signal: AbortSignal.timeout(5000) });
+    if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`);
+    return lerClima(await resposta.json());
+  } catch (erro) {
+    voltaEm = Date.now() + ESPERA;
+    throw erro;
+  }
+}
+
 /** Uma leitura a cada 15 minutos para todo mundo. Falhas não entram no cache. */
 export async function climaDeCuritiba(): Promise<Clima> {
   'use cache';
   cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
-  const resposta = await fetch(URL_CURITIBA, { signal: AbortSignal.timeout(5000) });
-  if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`);
-  return lerClima(await resposta.json());
+  return consultarClima();
 }

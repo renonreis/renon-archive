@@ -4,13 +4,14 @@
 push na main → testes → imagem em ghcr.io → VPS
 ```
 
-O [workflow](../.github/workflows/ci.yml) tem três etapas, e cada uma só começa se a anterior passar:
+O [workflow](../.github/workflows/ci.yml) tem quatro etapas, e cada uma só começa se a anterior passar:
 
 1. **qualidade**: formatação, lint, tipos, testes, build e limite de JS num job; os testes de
    navegador em outros três, um por aparelho, ao mesmo tempo. Só passa se os quatro passarem.
 2. **imagem**: monta o contêiner e sobe o site com o mesmo `compose.yml` da VPS. Pull request para
-   aqui; na main, a imagem vai pra `ghcr.io/renonreis/renon-archive`, com o commit como versão.
-3. **publicar**: pede à VPS, por SSH, que suba essa versão. Só roda com a variável `VPS_PRONTA`
+   aqui, sem permissão de gravar no registro. Na main, monta sem cache.
+3. **guardar**: manda a imagem testada pra `ghcr.io/renonreis/renon-archive`, com o commit como versão.
+4. **publicar**: pede à VPS, por SSH, que suba essa versão. Só roda com a variável `VPS_PRONTA`
    igual a `sim` no repositório.
 
 ## Na VPS
