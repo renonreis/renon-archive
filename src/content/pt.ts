@@ -6,7 +6,7 @@ export const pt: Conteudo = {
   meta: {
     titulo: 'Renon Reis · Senior Software Engineer & Tech Lead',
     descricao:
-      'Renon Reis, Senior Software Engineer e Tech Lead em Curitiba. Dez anos de interfaces, e tudo o que as sustenta.',
+      'Renon Reis, Senior Software Engineer e Tech Lead. Dez anos de interfaces, e tudo o que as sustenta.',
   },
   cenas: ['Início', 'Carreira', 'Anexos', 'Diário', 'Tecnologias', 'Sobre', 'Contato'],
 
