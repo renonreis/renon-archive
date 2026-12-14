@@ -54,7 +54,7 @@ test('o título embaralha sem sair do lugar', async ({ page }) => {
 test('boot termina sozinho', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).not.toHaveAttribute('data-boot', /.*/, { timeout: 9000 });
-  await expect(page.getByText('sistema pronto')).toBeVisible();
+  await expect(page.locator('.boot-log [data-texto*="sistema pronto"]')).toBeVisible();
 });
 
 test('a âncora de um nível abre a descida parada nele', async ({ page }) => {
@@ -101,7 +101,7 @@ test('apontar um nível da escada acende as tecnologias usadas nele', async ({ p
   await abrir(page, '#inventario');
   const usada = (nome: string) => page.getByRole('button', { name: nome, exact: true });
   // as etiquetas giram com a escada, então o mouse vai direto ao ponto, sem esperar que parem
-  const etiqueta = (await page.locator('#inventario').getByText('Evonline').boundingBox())!;
+  const etiqueta = (await page.locator('#inventario [data-texto*=Evonline]').boundingBox())!;
   await page.mouse.move(etiqueta.x + 20, etiqueta.y + etiqueta.height / 2);
   await expect(usada('WooCommerce')).toHaveAttribute('data-usada', 'true');
   await expect(usada('React')).toHaveAttribute('data-usada', 'false');
@@ -280,6 +280,64 @@ test('links do canal apontam para fora com segurança', async ({ page }) => {
   }
   // o CV abre na tela: com `?download` o navegador baixaria
   await expect(page.getByRole('link', { name: 'CV em PDF' })).toHaveAttribute('href', /\/pdf$/);
+});
+
+test('o Sobre cabe inteiro na tela de um notebook', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no celular a cena rola');
+  for (const caminho of ['/', '/en']) {
+    await abrir(page, '#operador', caminho);
+    for (const [width, height] of [
+      [1440, 900],
+      [1440, 800],
+      [1366, 768],
+      [1280, 800],
+      [1280, 720],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const sobra = await page
+        .locator('#operador')
+        .evaluate((el) => (el as HTMLElement).offsetHeight - innerHeight);
+      expect(sobra, `${caminho} em ${width}x${height}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test('o contato diz que há disponibilidade, com o e-mail escrito', async ({ page }) => {
+  await abrir(page, '#canal');
+  const email = page.getByRole('link', { name: 'renon@renon.com.br' });
+  await expect(email).toBeInViewport({ ratio: 1 });
+  await expect(email).toHaveAttribute('href', 'mailto:renon@renon.com.br');
+  await expect(page.locator('#canal')).toContainText('Disponível pra trabalho');
+});
+
+test('quem lê só o HTML sabe de quem é o site, e não acha texto de enfeite', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  const perfil = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent())!,
+  );
+  expect(perfil['@type']).toBe('ProfilePage');
+  expect(perfil.mainEntity).toMatchObject({ '@type': 'Person', name: 'Renon Reis' });
+  expect((await request.get(new URL(perfil.mainEntity.image).pathname)).ok()).toBe(true);
+  expect((await request.get('/llms.txt')).headers()['content-type']).toContain('text/plain');
+
+  const html = (await (await request.get('/')).text()).replace(/<(script|style)[^]*?<\/\1>/g, '');
+  const texto = html.replace(/<[^>]+>/g, '');
+  expect(texto).toContain('Renon Reis é Senior Software Engineer e Tech Lead');
+  expect(texto).not.toMatch(/HojeHoje|20162016|montando escada/);
+});
+
+test('o ano do painel rola e fica um só', async ({ page }) => {
+  await abrir(page, '#nivel-01');
+  const ano = page.locator('[data-spec^="<Ano"]').nth(1);
+  const [certo, rolando] = [0, 1].map((i) =>
+    ano.locator('> span').first().locator('> span').nth(i),
+  );
+  await expect(rolando).toBeEmpty();
+  await expect(certo).toHaveText('2023');
+  await expect(certo).toHaveCSS('opacity', '1');
 });
 
 test('o currículo do topo abre o PDF em outra aba, sem baixar', async ({ page }) => {

@@ -19,8 +19,7 @@ export function Indice() {
         className="mt-5 md:mt-6.5 curto:mt-4 apertado:mt-3"
       >
         <div className="flex justify-between border-b border-linha pb-2 text-micro tracking-[0.12em] whitespace-nowrap text-discreto uppercase">
-          <span>{t.fimRotulo}</span>
-          <span className="max-[400px]:hidden">{t.fimOrdem}</span>
+          <span>{t.fimRotulo}</span> <span className="max-[400px]:hidden">{t.fimOrdem}</span>
         </div>
         <ul>
           {registros.map((r) => (
@@ -63,10 +62,10 @@ function Linha({
         {...link}
         className="group grid grid-cols-[58px_1fr_17px] items-baseline gap-x-3 py-1.5 md:grid-cols-[68px_134px_1fr_17px] md:py-2.5 curto:py-1.5 apertado:grid-cols-[96px_1fr_17px]"
       >
-        <span className="text-discreto apertado:hidden">{anos}</span>
+        <span className="text-discreto apertado:hidden">{anos}</span>{' '}
         <span className="font-serif text-[22px]/6 text-tinta transition-colors group-hover:text-ambar group-focus-visible:text-ambar md:text-[26px]/7">
           {nome}
-        </span>
+        </span>{' '}
         <span className="text-apoio max-md:col-start-2 max-md:row-start-2 apertado:col-start-2 apertado:row-start-1">
           {resumo}
         </span>

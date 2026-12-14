@@ -45,7 +45,7 @@ export function Operador() {
         </h2>
         <blockquote
           data-spec="<Citacao /> · serif 44/52"
-          className="mt-5.5 mb-8.5 font-serif text-[30px]/9 tracking-[-0.01em] lg:text-[44px]/[52px] curto:mt-4 curto:mb-6 curto:text-[34px]/[40px]"
+          className="mt-5.5 mb-8.5 font-serif text-[30px]/9 tracking-[-0.01em] lg:text-[44px]/[52px] ficha:mt-3 ficha:mb-4 ficha:text-[34px]/[40px]"
         >
           <Rico>{t.citacao}</Rico>
         </blockquote>
@@ -53,12 +53,12 @@ export function Operador() {
           {t.linhas.map(({ rotulo, texto: conteudo, resposta }) => (
             <div
               key={rotulo}
-              className="flex flex-col gap-x-3 gap-y-1 border-b border-linha py-3 last:border-b-0 md:flex-row md:items-baseline curto:py-2"
+              className="flex flex-col gap-x-3 gap-y-1 border-b border-linha py-3 last:border-b-0 md:flex-row md:items-baseline ficha:py-1.5"
             >
               <dt className="w-36 shrink-0 text-micro tracking-[0.12em] whitespace-nowrap text-discreto">
                 {rotulo}
               </dt>
-              <dd className="text-corpo text-pretty whitespace-pre-line text-apoio curto:text-[13px]/5">
+              <dd className="text-corpo text-pretty whitespace-pre-line text-apoio ficha:text-[13px]/5">
                 {conteudo}
                 {resposta && (
                   <>

@@ -13,7 +13,7 @@ export const pt: Conteudo = {
   meta: {
     titulo: 'Renon Reis · Senior Software Engineer & Tech Lead',
     descricao:
-      'Renon Reis, Senior Software Engineer e Tech Lead. Dez anos de interfaces, e tudo o que as sustenta.',
+      'Renon Reis, Senior Software Engineer e Tech Lead. Lidero squads em React, Next.js e TypeScript, com projetos pra Sicredi, Printi e Contabilizei.',
   },
   cenas: ['Início', 'Carreira', 'Anexos', 'Diário', 'Tecnologias', 'Sobre', 'Contato'],
 
@@ -607,6 +607,11 @@ export const pt: Conteudo = {
         '“Comecei a programar quando isso tudo aqui ainda era *table,* do submundo do PHP ao *por que tem JavaScript no CSS?*”',
       linhas: [
         {
+          rotulo: 'QUEM',
+          texto:
+            'Renon Reis é Senior Software Engineer e Tech Lead em Curitiba. Há dez anos cria interfaces e hoje lidera squads em React e TypeScript na Raio, com projetos como o histórico de transações do Sicredi.',
+        },
+        {
           rotulo: 'HORAS VAGAS',
           texto: 'Games, séries e filmes. Às vezes eu me aventuro, tipo ir ali comprar pão.',
         },
@@ -635,6 +640,7 @@ export const pt: Conteudo = {
       rotulo: 'ARQUIVO 06 · CONTATO',
       titulo: 'Me escreve.',
       convite: 'Projeto, ideia ou dica de série.',
+      disponivel: 'Disponível pra trabalho:',
       abrir: 'abrir canal --com voce',
       escolha: 'escolha 1–4',
       opcoes: [

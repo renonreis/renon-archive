@@ -1,6 +1,7 @@
 'use client';
 
 import { Tempo, Temperatura } from '@/componentes/Clima';
+import { Enfeite } from '@/componentes/Enfeite';
 import { Cursor } from '@/componentes/Prompt';
 import { useConteudo } from '@/content/contexto';
 import { useSite } from '@/store/site';
@@ -17,10 +18,10 @@ function Linha({
 }) {
   return (
     <div data-linha={id} className="group">
-      <span className="text-ambar group-data-[estado=pronto]:hidden">[ .. ]</span>
-      <span className="hidden text-ambar/70 group-data-[estado=pronto]:inline">
-        [ {falhou ? '--' : 'ok'} ]
-      </span>{' '}
+      <Enfeite className="text-ambar group-data-[estado=pronto]:hidden">[ .. ]</Enfeite>
+      <Enfeite className="hidden text-ambar/70 group-data-[estado=pronto]:inline">
+        {`[ ${falhou ? '--' : 'ok'} ]`}
+      </Enfeite>{' '}
       {children}
     </div>
   );
@@ -35,33 +36,38 @@ export function Partida() {
   return (
     <div aria-hidden className="partida">
       <div data-linha="sistema" className="text-tinta">
-        {t.sistema}
+        <Enfeite>{t.sistema}</Enfeite>
       </div>
       <div data-linha="local" className="mb-3.5 text-discreto">
-        {t.local}
+        <Enfeite>{t.local}</Enfeite>
       </div>
       <Linha id="video">
-        {t.video} · <span data-video />
+        <Enfeite>{`${t.video} · `}</Enfeite>
+        <span data-video />
       </Linha>
       <Linha id="memoria">
-        {t.memoria} · 2016 → <span data-ano>2016</span>
+        <Enfeite>{`${t.memoria} · 2016 → `}</Enfeite>
+        <span data-ano />
       </Linha>
       {niveis.map((nivel, i) => (
         <Linha key={nivel.n} id={`nivel-${i}`}>
-          {t.nivel}
-          {nivel.n} · {nivel.etiqueta.toLowerCase()} · {nivel.nome.toLowerCase()}
+          <Enfeite>
+            {`${t.nivel}${nivel.n} · ${nivel.etiqueta.toLowerCase()} · ${nivel.nome.toLowerCase()}`}
+          </Enfeite>
         </Linha>
       ))}
       <div data-linha="profundidade" className="my-2 flex items-center gap-3 text-discreto">
         <span>
-          {t.profundidade} <b data-metros className="font-normal text-tinta" /> m
+          <Enfeite>{`${t.profundidade} `}</Enfeite>
+          <b data-metros className="font-normal text-tinta" />
+          <Enfeite> m</Enfeite>
         </span>
         <i className="h-px w-40 bg-linha">
           <i data-barra className="block h-px origin-left bg-ambar" />
         </i>
       </div>
       <Linha id="canal" falhou={semSinal}>
-        {t.canal}
+        <Enfeite>{t.canal}</Enfeite>
         {clima && (
           <span className="hidden group-data-[estado=pronto]:inline">
             {' '}
@@ -73,8 +79,8 @@ export function Partida() {
         <Cursor />
       </div>
       <div data-linha="pular" className="partida-pular">
-        <span className="pointer-coarse:hidden">{t.pularTecla}</span>
-        <span className="hidden pointer-coarse:inline">{t.pularToque}</span>
+        <Enfeite className="pointer-coarse:hidden">{t.pularTecla}</Enfeite>
+        <Enfeite className="hidden pointer-coarse:inline">{t.pularToque}</Enfeite>
       </div>
     </div>
   );

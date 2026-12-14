@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { Enfeite } from '@/componentes/Enfeite';
 import { LinkPrompt, Rotulo } from '@/componentes/Prompt';
 import { Rico } from '@/componentes/Rico';
 import { useConteudo } from '@/content/contexto';
@@ -118,16 +119,18 @@ export function Boot() {
               <div key={linha.texto} className="boot-espera">
                 {linha.status ? (
                   <>
-                    <span className="text-ambar/70">[ {linha.status} ]</span> {linha.texto}
+                    <Enfeite className="text-ambar/70">{`[ ${linha.status} ]`}</Enfeite>
+                    <Enfeite>{` ${linha.texto}`}</Enfeite>
                     {linha.fundo && <Fundo />}
                   </>
                 ) : (
-                  <span className="text-apoio">{linha.texto}</span>
+                  <Enfeite className="text-apoio">{linha.texto}</Enfeite>
                 )}
               </div>
             ))}
             <div className="boot-espera">
-              <span className="text-ambar/70">[ ok ]</span> {t.completo}
+              <Enfeite className="text-ambar/70">[ ok ]</Enfeite>
+              <Enfeite>{` ${t.completo}`}</Enfeite>
             </div>
           </div>
           <div data-entra className="boot-espera">

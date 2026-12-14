@@ -6,7 +6,7 @@ import { useSite } from '@/store/site';
 import { Terminal } from './Terminal';
 
 export function Canal() {
-  const { textos } = useConteudo();
+  const { contato, textos } = useConteudo();
   const t = textos.canal;
   const ativo = useSite((s) => s.ambarEmCima);
 
@@ -26,6 +26,12 @@ export function Canal() {
           {t.titulo}
         </h2>
         <p className="font-serif text-[28px]/8 italic md:text-[44px]/12">{t.convite}</p>
+        <p className="mt-6 text-corpo">
+          {t.disponivel}{' '}
+          <a href={`mailto:${contato.email}`} className="underline underline-offset-4">
+            {contato.email}
+          </a>
+        </p>
       </div>
       <Terminal />
       <footer className="border-t border-fundo/22 pt-3.5 text-right text-micro tracking-[0.1em] text-fundo uppercase md:absolute md:inset-x-margem md:bottom-26">

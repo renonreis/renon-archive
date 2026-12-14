@@ -79,7 +79,7 @@ test('/reboot volta ao topo e toca a abertura de novo, quantas vezes pedir', asy
     await page.keyboard.press('Enter');
     await expect(html).toHaveAttribute('data-boot', 'inicio');
     expect(await page.evaluate(() => scrollY)).toBe(0);
-    await expect(page.getByText('ARQUIVO/OS')).toBeVisible();
+    await expect(page.locator('.partida [data-texto^="ARQUIVO/OS"]')).toBeVisible();
     await expect(html).not.toHaveAttribute('data-boot', /.*/, { timeout: 9000 });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Interfaces, e tudo o que as sustenta.',

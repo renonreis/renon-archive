@@ -52,3 +52,8 @@ Por que o site é feito assim. Os nomes dos componentes são os mesmos que apare
   `Documento.tsx`) e troca com um esmaecimento (`@view-transition`). Onde não há suporte, é um link.
 - **O 404 traz os dois idiomas**: ele é um só, pronto desde o build, e um script de uma linha
   escolhe qual aparece, pelo endereço.
+- **Quem lê sem ver a tela entende de quem é o site.** Os dados estruturados ficam em
+  `src/app/perfil.ts`, com os nomes antigos junto do atual. O `/llms.txt` sai do mesmo conteúdo da
+  página: não existe texto só pra robô.
+- **Texto que é desenho não fica no HTML.** As linhas da abertura, as placas e a régua da escada são
+  escritas pelo CSS (`src/componentes/Enfeite.tsx`). Nos testes, ache-as por `data-texto`.
