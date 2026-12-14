@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { useConteudo } from '@/content/contexto';
 
 export const Cursor = () => (
   <span
@@ -7,20 +8,28 @@ export const Cursor = () => (
   />
 );
 
-/** `renon@arquivo:~$ comando` */
-export function Prompt({
-  children,
-  seta,
-  cursor = false,
-}: {
+interface PropsDoPrompt {
   children: ReactNode;
   seta?: string;
   cursor?: boolean;
-}) {
+}
+
+/** `renon@arquivo:~$ comando` */
+export function Prompt(props: PropsDoPrompt) {
+  return <LinhaDePrompt {...props} prompt={useConteudo().textos.prompt} />;
+}
+
+/** Sem o contexto, para a página 404: lá os dois idiomas moram juntos. */
+export function LinhaDePrompt({
+  prompt,
+  children,
+  seta,
+  cursor = false,
+}: PropsDoPrompt & { prompt: string }) {
   return (
     <>
       <span aria-hidden className="text-discreto">
-        renon@arquivo:~$
+        {prompt}
       </span>{' '}
       <span className="text-tinta transition-colors group-hover:text-ambar">{children}</span>
       {seta && (

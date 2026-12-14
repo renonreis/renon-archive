@@ -26,7 +26,7 @@ const config: NextConfig = {
   allowedDevOrigins: process.env.NODE_ENV === 'development' ? nestaRede() : [],
   // Nenhuma imagem passa pelo otimizador. Desligado, `/_next/image` responde 404.
   images: { unoptimized: true },
-  // Cada idioma terá o seu layout raiz, então o 404 vive fora deles.
+  // Cada idioma tem o seu layout raiz, então o 404 vive fora deles.
   experimental: { globalNotFound: true },
   headers: async () => [{ source: '/:path*', headers: seguranca }],
   turbopack: {

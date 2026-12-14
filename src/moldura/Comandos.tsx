@@ -6,7 +6,7 @@ import { useConteudo } from '@/content/contexto';
 import { interpretar, sugerir } from '@/lib/comandos';
 import { NIVEIS } from '@/lib/escada/geometria';
 import { irParaCena, irParaNivel } from '@/lib/rolagem';
-import { abrirProjeto, largarProjeto } from '@/projetos/rota';
+import { abrirProjeto, ancoraDe, largarProjeto } from '@/projetos/rota';
 import { site, useSite } from '@/store/site';
 import { reiniciar } from './reiniciar';
 
@@ -53,6 +53,9 @@ export function Comandos() {
         setResposta(acao.texto);
         site.definir({ wasted: true });
         return;
+      case 'idioma':
+        location.assign(conteudo.outroIdioma.caminho + ancoraDe(site.ler()));
+        return;
       case 'projetos':
         fechar();
         if (acao.registro) return abrirProjeto(acao.registro);
@@ -80,10 +83,10 @@ export function Comandos() {
       fechar();
     } else if (e.key === 'Tab' && !e.shiftKey && valor && sugestoes.length) {
       e.preventDefault();
-      setValor(`/${sugestoes[escolha].id} `);
+      setValor(`/${sugestoes[escolha].nome} `);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      executar(sugestoes.length ? sugestoes[escolha].id : valor);
+      executar(sugestoes.length ? sugestoes[escolha].nome : valor);
     }
   };
 
@@ -98,7 +101,7 @@ export function Comandos() {
       className="fixed inset-x-margem bottom-14 z-30 max-h-[calc(100svh-120px)] overflow-y-auto border border-traco bg-painel px-4 py-3 text-[13px]/[22px] md:bottom-[74px]"
     >
       <ul role="listbox" id="sugestoes" aria-label={t.sugestoes} className="mb-2 empty:hidden">
-        {sugestoes.map(({ id, descricao }, i) => (
+        {sugestoes.map(({ id, nome, descricao }, i) => (
           <li
             key={id}
             id={`sugestao-${id}`}
@@ -107,13 +110,13 @@ export function Comandos() {
             // mousedown e não click: o campo não chega a perder o foco
             onMouseDown={(e) => {
               e.preventDefault();
-              executar(id);
+              executar(nome);
             }}
             onPointerMove={() => setEscolha(i)}
             className="group flex cursor-pointer gap-4 text-apoio aria-selected:text-ambar pointer-coarse:py-1"
           >
             <span className="w-28 shrink-0 text-tinta group-aria-selected:text-ambar md:w-45">
-              /{id}
+              /{nome}
             </span>
             {descricao}
           </li>
@@ -121,7 +124,7 @@ export function Comandos() {
       </ul>
       <label className="flex items-center gap-2.5">
         <span aria-hidden className="text-discreto">
-          renon@arquivo:~$
+          {conteudo.textos.prompt}
         </span>
         <input
           ref={campo}
@@ -141,7 +144,7 @@ export function Comandos() {
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          placeholder="/ajuda"
+          placeholder={`/${conteudo.comandos.ajuda.nome}`}
           className="min-w-0 flex-1 caret-ambar outline-none placeholder:text-discreto pointer-coarse:text-base"
         />
       </label>

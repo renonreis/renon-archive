@@ -3,7 +3,7 @@ import { conteudos } from '@/content';
 import { interpretar, OPCAO_CV, sugerir } from '@/lib/comandos';
 import { ANEXOS, CANAL, DESCIDA, INVENTARIO } from '@/lib/rolagem';
 
-const { pt } = conteudos;
+const { pt, en } = conteudos;
 const ler = (linha: string) => interpretar(linha, pt);
 
 describe('interpretar', () => {
@@ -51,11 +51,20 @@ describe('interpretar', () => {
   });
 
   it('todo comando listado funciona', () => {
-    for (const id of Object.keys(pt.comandos)) {
-      const acao = ler(id);
-      expect(acao.tipo).not.toBe('nada');
-      if (acao.tipo === 'dizer') expect(acao.texto).not.toContain(pt.textos.comandos.desconhecido);
-    }
+    for (const c of [pt, en])
+      for (const { nome } of Object.values(c.comandos)) {
+        const acao = interpretar(nome, c);
+        expect(acao.tipo).not.toBe('nada');
+        if (acao.tipo === 'dizer') expect(acao.texto).not.toContain(c.textos.comandos.desconhecido);
+      }
+  });
+
+  it('em inglês os nomes mudam e as ações são as mesmas', () => {
+    expect(interpretar('/side', en)).toEqual(ler('/anexos'));
+    expect(interpretar('/career', en)).toEqual(ler('/descer'));
+    expect(interpretar('/stack node', en)).toEqual(ler('/stack node'));
+    expect(interpretar('/pt', en)).toEqual(ler('/en'));
+    expect(interpretar('/anexos', en)).toHaveProperty('texto', expect.stringContaining('/help'));
   });
 });
 

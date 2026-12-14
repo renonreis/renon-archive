@@ -21,7 +21,9 @@ export function Projeto({
   /** Quanto falta pra sala aparecer, em ms: o desenho só começa depois. */
   atraso: number;
 }) {
-  const t = useConteudo().textos.registros;
+  const { textos } = useConteudo();
+  const t = textos.registros;
+  const [maquina] = textos.prompt.split('$');
   const comando = t.abrir + r.id;
   // O desenho conta a história uma vez. Na volta, a folha já está pronta.
   const [tocou, setTocou] = useState(false);
@@ -43,7 +45,7 @@ export function Projeto({
       <div className="sticky top-0 z-3 flex items-center justify-between gap-4 border-b border-dashed border-traco bg-fundo lg:static lg:pb-2">
         <span>
           <span aria-hidden className="text-discreto">
-            <span className="max-sm:hidden">renon@arquivo:~</span>$
+            <span className="max-sm:hidden">{maquina}</span>$
           </span>{' '}
           <span
             className={`text-tinta ${tocar ? 'digitado inline-block' : ''}`}

@@ -2,6 +2,7 @@
 
 import { animate } from 'animejs';
 import { useEffect, useRef } from 'react';
+import { useConteudo } from '@/content/contexto';
 import type { Metrica } from '@/content/tipos';
 import { lerNumero } from '@/lib/numero';
 
@@ -35,10 +36,11 @@ export function Metricas({
 }
 
 function Contador({ valor, atraso }: { valor: string; atraso: number }) {
+  const { idioma } = useConteudo();
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = ref.current;
-    const numero = lerNumero(valor);
+    const numero = lerNumero(valor, idioma);
     if (!el || !numero) return;
     const conta = { v: 0 };
     const animacao = animate(conta, {
@@ -53,7 +55,7 @@ function Contador({ valor, atraso }: { valor: string; atraso: number }) {
       animacao.cancel();
       el.textContent = valor;
     };
-  }, [valor, atraso]);
+  }, [valor, atraso, idioma]);
   return (
     <>
       <span className="sr-only">{valor}</span>

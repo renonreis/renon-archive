@@ -114,6 +114,16 @@
   }
 }
 
+/* Trocar de idioma abre outra página: ela entra esmaecendo, sem o corte da recarga. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(root) {
+    animation-duration: 180ms;
+  }
+}
+
 /* ---------- peças que se repetem ---------- */
 /* Uma cena ocupa a tela; a folga em volta cede em janela baixa. */
 @utility cena {

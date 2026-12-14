@@ -6,7 +6,7 @@ import { formatarProfundidade } from '@/lib/escada/profundidade';
 import { site, useSite } from '@/store/site';
 
 export function Regua() {
-  const { niveis, textos } = useConteudo();
+  const { idioma, niveis, textos } = useConteudo();
   const parada = useSite((s) => s.parada);
   const trilho = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
@@ -15,7 +15,7 @@ export function Regua() {
   useEffect(() => {
     const escrever = ({ profundidade, descido } = site.ler()) => {
       if (!cursor.current || !trilho.current) return;
-      cursor.current.firstChild!.textContent = `${formatarProfundidade(profundidade)} M`;
+      cursor.current.firstChild!.textContent = `${formatarProfundidade(profundidade, idioma)} M`;
       const y = descido * trilho.current.clientHeight;
       cursor.current.style.translate = `0 ${y.toFixed(1)}px`;
     };
@@ -23,7 +23,7 @@ export function Regua() {
     return useSite.subscribe((s, antes) => {
       if (s.profundidade !== antes.profundidade) escrever(s);
     });
-  }, []);
+  }, [idioma]);
 
   return (
     <div

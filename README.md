@@ -13,6 +13,7 @@ uma empresa, e cada porta é um projeto.
 - **O HTML sai pronto do servidor.** Sem JavaScript, ou com "reduzir movimento", nada fica escondido.
 - **Dá pra usar pelo teclado**: `/` abre a linha de comando, `J` e `K` andam, `D` liga o modo dev,
   que mostra as linhas de construção do desenho.
+- **Em português e em inglês**: trocar de idioma não tira ninguém do lugar em que estava.
 - **O peso tem limite**: o CI falha se a página passar de 210 KB de JavaScript (gzip).
 - **Acessibilidade e navegação são testadas** em Chrome, Android e iPhone a cada push.
 
@@ -64,15 +65,9 @@ src/
 | Sensibilidade da roda e do trackpad                           | `src/lib/rolagem/gesto.ts`                                                     |
 | Desenho da escada                                             | `src/lib/escada/geometria.ts`, `portas.ts`, `vista.ts`                         |
 
-<details>
-<summary>Publicar em inglês</summary>
-
-1. Criar `src/content/en.ts` com um objeto `Conteudo`. O TypeScript aponta o que faltar.
-2. Somar em `src/content/index.ts`. Os testes de conteúdo passam a valer pra ele também.
-3. Copiar `src/app/(pt)` para `src/app/(en)/en`, trocando `conteudos.pt` por `conteudos.en`.
-4. Declarar os dois endereços em `alternates.languages` nos layouts e no `sitemap.ts`.
-
-</details>
+O inglês fica em `src/content/en.ts` e `en-registros.ts`, e a página em [`/en`](https://renon.dev/en).
+Mudou um texto em português? Mude o par em inglês: se faltar uma frase, o TypeScript ou os testes
+acusam. Medidas das pranchas, datas e onde cada tecnologia foi usada ficam só no português.
 
 ## Deploy
 

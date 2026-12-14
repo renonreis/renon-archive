@@ -7,6 +7,7 @@ import { NIVEIS } from '@/lib/escada/geometria';
 import { formatarProfundidade } from '@/lib/escada/profundidade';
 import { clamp } from '@/lib/matematica';
 import { CENAS } from '@/lib/rolagem';
+import { ancoraDe } from '@/projetos/rota';
 import { useSite } from '@/store/site';
 
 export function Topo() {
@@ -29,19 +30,33 @@ export function Topo() {
         <span className="hidden md:block group-data-sobre-ambar:**:[b]:text-fundo">
           <Painel />
         </span>
-        <a
-          href={contato.cv[0].url}
-          target="_blank"
-          rel="noopener"
-          className="-my-3 py-3 text-tinta transition-colors group-data-sobre-ambar:text-fundo! hover:text-ambar"
-        >
-          {textos.curriculo}{' '}
-          <span aria-hidden className="text-ambar group-data-sobre-ambar:text-fundo">
-            ↗
-          </span>
-        </a>
+        <span className="flex gap-4 max-[380px]:gap-3 sm:gap-5">
+          <Idioma />
+          <a href={contato.cv[0].url} target="_blank" rel="noopener" className={LINK}>
+            {textos.curriculo}{' '}
+            <span aria-hidden className="text-ambar group-data-sobre-ambar:text-fundo">
+              ↗
+            </span>
+          </a>
+        </span>
       </div>
     </header>
+  );
+}
+
+const LINK =
+  '-my-3 py-3 text-tinta transition-colors group-data-sobre-ambar:text-fundo! hover:text-ambar';
+
+/** A mesma página no outro idioma, no ponto em que a pessoa está. */
+function Idioma() {
+  const { idioma, caminho, sigla, rotulo } = useConteudo().outroIdioma;
+  const ancora = useSite(ancoraDe);
+  return (
+    // navegação completa de propósito: cada idioma é outro layout raiz
+    <a href={caminho + ancora} hrefLang={idioma} lang={idioma} className={`${LINK} -mx-2 px-2`}>
+      {sigla}
+      <span className="sr-only">, {rotulo}</span>
+    </a>
   );
 }
 
@@ -122,13 +137,14 @@ function Painel() {
 }
 
 function Profundidade() {
+  const { idioma } = useConteudo();
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const escrever = () => {
-      ref.current!.textContent = formatarProfundidade(useSite.getState().profundidade);
+      ref.current!.textContent = formatarProfundidade(useSite.getState().profundidade, idioma);
     };
     escrever();
     return useSite.subscribe(escrever);
-  }, []);
+  }, [idioma]);
   return <b ref={ref} className="font-normal text-tinta" />;
 }

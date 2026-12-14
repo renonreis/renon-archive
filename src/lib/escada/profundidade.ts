@@ -24,5 +24,5 @@ export function metrosNoNivel(metros: readonly number[], nivel: number) {
   return Math.round(metros[i] + (metros[i + 1] - metros[i]) * (k - i));
 }
 
-export const formatarProfundidade = (metros: number) =>
-  `−${metros.toLocaleString('pt-BR', { minimumIntegerDigits: 3 })}`;
+export const formatarProfundidade = (metros: number, idioma: string) =>
+  `−${metros.toLocaleString(idioma, { minimumIntegerDigits: 3 })}`;

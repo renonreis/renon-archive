@@ -21,17 +21,17 @@ const semAviso = () => () => {};
 
 /** A profundidade do último nível. Depende do dia de hoje, então só aparece no navegador. */
 function Fundo() {
-  const { niveis } = useConteudo();
+  const { idioma, niveis } = useConteudo();
   const metros = useSyncExternalStore(
     semAviso,
     () => medirNiveis(niveis).at(-1)!,
     () => null,
   );
-  return metros !== null && <> · {formatarProfundidade(metros)} m</>;
+  return metros !== null && <> · {formatarProfundidade(metros, idioma)} m</>;
 }
 
 export function Boot() {
-  const { niveis, textos } = useConteudo();
+  const { idioma, niveis, textos } = useConteudo();
   const t = textos.boot;
   const boots = useSite((s) => s.boots);
   const dev = useSite((s) => s.dev);
@@ -49,7 +49,7 @@ export function Boot() {
     if (!el || html.dataset.boot !== 'inicio') return;
 
     const ouvintes = new AbortController();
-    const partida = tocarPartida(el, escada.current, medirNiveis(niveis), () => {
+    const partida = tocarPartida(el, escada.current, medirNiveis(niveis), idioma, () => {
       ouvintes.abort();
       sessionStorage.setItem('boot', '1');
       delete html.dataset.boot;
@@ -61,7 +61,7 @@ export function Boot() {
       partida.desfazer();
       if (html.dataset.boot) html.dataset.boot = 'inicio';
     };
-  }, [boots, niveis]);
+  }, [boots, niveis, idioma]);
 
   useEffect(() => {
     if (movimentoReduzido()) return;
@@ -134,7 +134,7 @@ export function Boot() {
             <Rotulo className="mt-6.5 mb-5 baixo:mb-3">{t.rotulo}</Rotulo>
           </div>
           <h1
-            data-spec="<Titulo /> · serif 112/100 · transmitido"
+            data-spec={`<Titulo /> · serif 112/100 · ${textos.specs.titulo}`}
             className="boot-espera titulo-grande"
           >
             <Rico>{t.titulo}</Rico>

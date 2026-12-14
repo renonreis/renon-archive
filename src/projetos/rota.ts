@@ -51,10 +51,16 @@ export function aoLado(registros: readonly Registro[], atual: Registro, passo: 1
 }
 
 /** O endereço da parada em que a escada ficou. */
-function daParada() {
-  const { parada } = site.ler();
+function daParada(parada: number) {
   if (parada < 0) return '#descida';
   return parada >= NIVEIS ? '#registros' : `#nivel-0${parada}`;
+}
+
+/** O endereço do que está em tela. Vale nos dois idiomas: as âncoras são as mesmas. */
+export function ancoraDe({ projeto, cena, parada }: ReturnType<typeof site.ler>) {
+  if (projeto) return endereco(projeto);
+  if (cena === DESCIDA) return daParada(parada);
+  return cena ? `#${CENAS[cena]}` : '';
 }
 
 /** Fecha e devolve a página como estava. */
@@ -63,7 +69,7 @@ export function fecharProjeto() {
   ficou = true;
   site.definir({ projeto: null });
   if (empilhado) history.back();
-  else history.replaceState(history.state, '', daParada());
+  else history.replaceState(history.state, '', daParada(site.ler().parada));
   empilhado = false;
 }
 

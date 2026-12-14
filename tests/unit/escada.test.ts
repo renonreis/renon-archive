@@ -49,13 +49,11 @@ describe('profundidade: um metro por dia', () => {
     ]);
   });
 
-  it('mostra ao menos três dígitos, com ponto no milhar', () => {
-    expect([0, 47, 499, 2172].map(formatarProfundidade)).toEqual([
-      '−000',
-      '−047',
-      '−499',
-      '−2.172',
-    ]);
+  it('mostra ao menos três dígitos, com o milhar de cada idioma', () => {
+    const mostrar = (idioma: string) =>
+      [0, 47, 499, 2172].map((metros) => formatarProfundidade(metros, idioma));
+    expect(mostrar('pt-BR')).toEqual(['−000', '−047', '−499', '−2.172']);
+    expect(mostrar('en')).toEqual(['−000', '−047', '−499', '−2,172']);
   });
 });
 

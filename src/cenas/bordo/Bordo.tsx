@@ -87,8 +87,9 @@ export function Bordo() {
                 href={`#nivel-${nivel.n}`}
                 className="ml-auto shrink-0 py-2 text-nano tracking-[0.12em] whitespace-nowrap text-discreto uppercase transition-colors hover:text-ambar focus-visible:text-ambar md:w-[150px] md:py-0 md:text-right"
               >
-                <span className="sr-only">{t.irParaNivel} </span>N{nivel.n} · {nivel.area}{' '}
-                <span aria-hidden>↑</span>
+                <span className="sr-only">{t.irParaNivel} </span>
+                {textos.siglaDoNivel}
+                {nivel.n} · {nivel.area} <span aria-hidden>↑</span>
               </a>
             </li>
           );

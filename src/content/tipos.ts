@@ -244,10 +244,16 @@ export type IdComando =
   | 'contato'
   | 'cv'
   | 'jogando'
-  | 'dev';
+  | 'dev'
+  | 'idioma';
 
 export interface Conteudo {
+  /** A etiqueta BCP 47: vai no `<html lang>` e formata os números. */
   idioma: string;
+  /** O endereço da página neste idioma. */
+  caminho: string;
+  /** O link pra mesma página no outro idioma. O `rotulo` é lido por leitores de tela, já nele. */
+  outroIdioma: { idioma: string; caminho: string; sigla: string; rotulo: string };
   meta: { titulo: string; descricao: string };
   /** Nomes das sete cenas, na ordem da página. */
   cenas: readonly [string, string, string, string, string, string, string];
@@ -269,11 +275,19 @@ export interface Conteudo {
     email: string;
     linkedin: string;
     github: string;
+    /** O primeiro é o do idioma da página: é ele que abre no topo e no contato. */
     cv: readonly { idioma: string; url: string }[];
   };
   jogando: string;
-  comandos: Readonly<Record<IdComando, string>>;
+  /** O que se digita muda com o idioma; o que o comando faz, não. */
+  comandos: Readonly<Record<IdComando, { nome: string; descricao: string }>>;
   textos: {
+    /** O começo de toda linha de terminal. */
+    prompt: string;
+    /** Antes do número, onde "Nível" não cabe: N00. */
+    siglaDoNivel: string;
+    /** O que é texto nas etiquetas do modo dev. */
+    specs: { titulo: string; retrato: string };
     pular: string;
     marca: string;
     /** O link do alto da tela, que abre o PDF em outra aba. */
@@ -311,6 +325,7 @@ export interface Conteudo {
         | 'local'
         | 'video'
         | 'memoria'
+        | 'nivel'
         | 'profundidade'
         | 'canal'
         | 'pularTecla'
@@ -353,6 +368,7 @@ export interface Conteudo {
       acao: string;
       resultado: string;
       prancha: string;
+      escala: string;
       folha: string;
       revisao: string;
       fecharTeclado: string;

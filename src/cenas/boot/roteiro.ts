@@ -29,6 +29,7 @@ export function tocarPartida(
   raiz: HTMLElement,
   escada: Escada,
   metrosDosNiveis: readonly number[],
+  idioma: string,
   aoTerminar: () => void,
 ) {
   const html = document.documentElement;
@@ -88,6 +89,7 @@ export function tocarPartida(
   const medir = () => {
     metros.textContent = formatarProfundidade(
       metrosNoNivel(metrosDosNiveis, contagem.descido * NIVEIS - 1),
+      idioma,
     );
     barra.style.scale = `${contagem.descido.toFixed(3)} 1`;
   };

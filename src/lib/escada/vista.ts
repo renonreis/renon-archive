@@ -1,4 +1,5 @@
 import { clamp, ruido, TAU } from '@/lib/matematica';
+import { decimal } from '@/lib/numero';
 import {
   ALTURA,
   anguloDoNivel,
@@ -46,8 +47,8 @@ const TREMOR = Float32Array.from(
   (_, i) => ruido(i * 12.9898 + 78.233) - 0.5,
 );
 
-const cota = (v: number) =>
-  (v === 0 ? '±' : v < 0 ? '−' : '+') + Math.abs(v).toFixed(2).replace('.', ',');
+const cota = (v: number, idioma: string) =>
+  (v === 0 ? '±' : v < 0 ? '−' : '+') + decimal(Math.abs(v), 2, idioma);
 
 export interface Camera {
   /** Giro em torno do eixo. */
@@ -93,6 +94,7 @@ export interface Cena {
     /** Onde a seta aponta, em pixels. `null` = sem seta. */
     setaX: number | null;
     rotulos: readonly string[];
+    idioma: string;
     textos: { aqui: string; degraus: string };
   } | null;
 }
@@ -618,7 +620,7 @@ export function criarVista(
       const [xe, ye] = naTela(-RAIO_ESCADA, y);
       const [xd, yd] = naTela(RAIO_ESCADA, y);
       tracoTela(xe - 70, ye, xd + 70, yd, A, 0.3, opcoes(20 + j));
-      rotulo(`${rascunho.rotulos[j]}  y ${cota(y)}`, xd + 76, yd - 9, 0.7);
+      rotulo(`${rascunho.rotulos[j]}  y ${cota(y, rascunho.idioma)}`, xd + 76, yd - 9, 0.7);
       if (j < ultimo) {
         const [xe2, ye2] = naTela(-RAIO_ESCADA, y - ALTURA);
         const [xd2, yd2] = naTela(RAIO_ESCADA, y - ALTURA);
@@ -636,14 +638,14 @@ export function criarVista(
       tracoTela(x, ya, x, yb, A, 0.75, opcoes(60));
       tracoTela(x - 5, ya, x + 5, ya, A, 0.75, opcoes(61));
       tracoTela(x - 5, yb, x + 5, yb, A, 0.75, opcoes(62));
-      rotulo(`h ${ALTURA.toFixed(2).replace('.', ',')}`, x + 8, (ya + yb) / 2 - 7, 0.85);
+      rotulo(`h ${decimal(ALTURA, 2, rascunho.idioma)}`, x + 8, (ya + yb) / 2 - 7, 0.85);
       rotulo(`${DEGRAUS} ${rascunho.textos.degraus}`, x + 8, (ya + yb) / 2 + 7, 0.6);
     }
 
     const [xe, yDiam] = naTela(-RAIO_ESCADA, yNivel, -RAIO_ESCADA);
     const [xd] = naTela(RAIO_ESCADA, yNivel, -RAIO_ESCADA);
-    const diametro = (RAIO_ESCADA * 2).toFixed(2).replace('.', ',');
-    const passo = ((PASSO * 180) / Math.PI).toFixed(1).replace('.', ',');
+    const diametro = decimal(RAIO_ESCADA * 2, 2, rascunho.idioma);
+    const passo = decimal((PASSO * 180) / Math.PI, 1, rascunho.idioma);
     tracoTela(xe, yDiam - 14, xd, yDiam - 14, A, 0.6, opcoes(63));
     rotulo(`Ø ${diametro}  ·  Δθ ${passo}°`, (xe + xd) / 2, yDiam - 24, 0.75, 'center');
 
