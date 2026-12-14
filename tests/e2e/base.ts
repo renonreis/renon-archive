@@ -24,8 +24,11 @@ export const test = base.extend<{ erros: string[] }>({
 /** Pula o boot, como numa segunda visita. */
 export async function abrir(page: Page, ancora = '') {
   await page.addInitScript(() => sessionStorage.setItem('boot', '1'));
-  await page.goto(`/${ancora}`);
-  // a moldura marca a cena atual: sinal de que a página hidratou e chegou na âncora
+  // O pedido do clima sai junto com os atalhos: antes dele, uma tecla se perderia.
+  // Na mesma página, trocar de âncora não recarrega nem pede de novo.
+  const primeira = page.url() === 'about:blank';
+  await Promise.all([primeira && page.waitForRequest('**/api/clima'), page.goto(`/${ancora}`)]);
+  // a moldura marca a cena atual: sinal de que a página chegou na âncora
   const naEscada = /^#(nivel|registros)/.test(ancora);
   const cena = naEscada ? '#descida' : ancora || '#boot';
   await expect(page.locator(`nav a[href="${cena}"]`)).toHaveAttribute('aria-current', 'true');
