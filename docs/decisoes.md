@@ -33,6 +33,9 @@ Por que o site é feito assim. Os nomes dos componentes são os mesmos que apare
   vista de cima e uma sala por projeto. Dá pra entrar nas que estão em `SALAS`, no `Anexos.tsx`.
 - **Cada nível e cada projeto tem endereço próprio** (`/#nivel-03`, `/#registros-printi`).
 - **O nível 00 é hoje**, e a conta cresce pro passado.
+- **Nenhuma ponta da escada fica solta.** Degrau fecha na coluna e na borda, montante vai da borda ao
+  corrimão, e `tests/unit/escada.test.ts` cobra isso. O traço muda de cheio para tracejado no ponto
+  exato em que passa para trás, e linhas seguidas viram um caminho só (`vista.ts`).
 - **Um nível da escada é uma empresa; um projeto é uma porta no patamar dela.** A lista `projetos` de
   cada nível, em `pt.ts`, desenha as duas coisas: as linhas do painel e as portas
   (`src/lib/escada/portas.ts`). Cabem até três. A Contabilizei mostra números em vez de lista, e

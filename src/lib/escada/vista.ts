@@ -115,6 +115,9 @@ interface Lote {
   uy: number;
 }
 
+/** Onde, de 0 a 1, um valor que vai de `a` a `b` troca de sinal. `1` = não troca. */
+const cruzamento = (a: number, b: number) => (a < 0 === b < 0 ? 1 : a / (a - b));
+
 /** O setor de luz de uma linha: cada nível acende com o lance que desce até ele. */
 const setorDe = (nivel: number) => clamp(Math.ceil(nivel), 0, NIVEIS - 1);
 
@@ -125,6 +128,9 @@ function luzNaParede(luzes: readonly Luz[], y: number) {
   const forca = ({ brilho, calor }: Luz) => brilho * (1 + calor);
   return forca(luzes[i]) + (forca(luzes[i + 1]) - forca(luzes[i])) * (p - i);
 }
+
+/** Um ponto da planta, nos eixos da vista: lado e profundidade. */
+type Quina = readonly [xv: number, zv: number];
 
 type Papel = 'escada' | 'construcao' | 'ambiente';
 
@@ -162,6 +168,9 @@ export function criarVista(
   let senG = 0;
   let cosI = 1;
   let senI = 0;
+  /** Onde a linha de visão encosta na coluna, à esquerda e à direita. */
+  let quinaE: Quina = [0, 0];
+  let quinaD: Quina = [0, 0];
 
   // Saída da última projeção. Variáveis soltas em vez de objeto: isso roda
   // milhares de vezes por quadro e alocar aqui custa coleta de lixo.
@@ -175,10 +184,11 @@ export function criarVista(
 
   function medir() {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 2);
     tamanho.largura = r.width;
     tamanho.altura = r.height;
     tamanho.estreito = innerWidth <= 960;
+    // celular tem tela 3x: em 2x o navegador estica o desenho e a linha fina borra
+    const dpr = Math.min(devicePixelRatio || 1, tamanho.estreito ? 3 : 2);
     canvas.width = Math.max(1, Math.round(r.width * dpr));
     canvas.height = Math.max(1, Math.round(r.height * dpr));
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -190,7 +200,26 @@ export function criarVista(
     senG = Math.sin(camera.giro);
     cosI = Math.cos(inclinacao);
     senI = Math.sin(inclinacao);
+    quinaE = contorno(RAIO_COLUNA, -1);
+    quinaD = contorno(RAIO_COLUNA, 1);
   }
+
+  /** Onde a linha de visão encosta num cilindro: é ali que os anéis dele viram. */
+  function contorno(raio: number, lado: -1 | 1): Quina {
+    const { lateral, distancia } = camera;
+    const abertura = Math.acos(Math.min(1, raio / Math.hypot(lateral, distancia)));
+    const t = Math.atan2(distancia, lateral) - lado * abertura;
+    return [Math.cos(t) * raio, Math.sin(t) * raio];
+  }
+
+  /** De que lado da linha de visão que passa pela quina um ponto está. */
+  const ladoDa = (quina: Quina, xv: number, zv: number) =>
+    (quina[0] - camera.lateral) * (zv - camera.distancia) -
+    (quina[1] - camera.distancia) * (xv - camera.lateral);
+
+  /** Positivo = na metade do cilindro que dá para a câmera. */
+  const deFrente = (raio: number, xv: number, zv: number) =>
+    xv * camera.lateral + zv * camera.distancia - raio * raio;
 
   /** Projeta um ponto já girado (eixos da vista). */
   function projetarVista(xv: number, y: number, zv: number) {
@@ -250,14 +279,14 @@ export function criarVista(
   }
 
   function vertical(
-    xv: number,
+    [xv, zv]: Quina,
     cor: Cor,
     alfa: number,
     opcoes: { dev: boolean; semente: number; tracejado?: number[] },
   ) {
-    projetarVista(xv, Math.min(geo.yTeto, camera.yAlvo + 26), 0);
+    projetarVista(xv, Math.min(geo.yTeto, camera.yAlvo + 26), zv);
     const [x1, y1, p1] = [px, py, prof];
-    projetarVista(xv, Math.max(geo.yChao, camera.yAlvo - 26), 0);
+    projetarVista(xv, Math.max(geo.yChao, camera.yAlvo - 26), zv);
     if (p1 < 3 || prof < 3) return;
     tracoTela(x1, y1, px, py, cor, alfa, opcoes);
   }
@@ -286,20 +315,28 @@ export function criarVista(
   function ocultarAtras() {
     const caminho = new Path2D();
     for (const face of geo.faces) {
+      if (face.lado !== 'ambos' && camera.yOlho > face.y !== (face.lado === 'cima')) continue;
       projetar(...polar((RAIO_COLUNA + RAIO_ESCADA) / 2, face.angulo, face.y));
       if (pz <= 0) continue;
       const p = face.pontos;
-      let visivel = true;
+      const tela: number[] = [];
+      let area = 0;
       for (let i = 0; i < p.length; i += 3) {
         projetar(p[i], p[i + 1], p[i + 2]);
-        if (prof < 3) {
-          visivel = false;
-          break;
-        }
-        if (i) caminho.lineTo(px, py);
-        else caminho.moveTo(px, py);
+        if (prof < 3) break;
+        if (i) area += tela[i / 1.5 - 2] * py - px * tela[i / 1.5 - 1];
+        tela.push(px, py);
       }
-      if (visivel) caminho.closePath();
+      const n = tela.length;
+      if (n < p.length / 1.5) continue;
+      area += tela[n - 2] * tela[1] - tela[0] * tela[n - 1];
+      // Todas no mesmo sentido: num caminho só, duas faces de sentidos opostos se anulariam.
+      for (let i = 0; i < n; i += 2) {
+        const j = area < 0 ? n - 2 - i : i;
+        if (i) caminho.lineTo(tela[j], tela[j + 1]);
+        else caminho.moveTo(tela[j], tela[j + 1]);
+      }
+      caminho.closePath();
     }
     ctx!.save();
     ctx!.globalCompositeOperation = 'destination-out';
@@ -327,13 +364,16 @@ export function criarVista(
   }
 
   function descarregar() {
+    ctx!.lineJoin = 'round';
     for (const l of lotes.values()) {
       ctx!.strokeStyle = `rgba(${l.cor[0] | 0},${l.cor[1] | 0},${l.cor[2] | 0},${l.alfa})`;
       ctx!.lineWidth = l.espessura;
       ctx!.setLineDash(l.tracejado ? [2, 3] : []);
+      ctx!.lineCap = l.tracejado ? 'butt' : 'round';
       ctx!.stroke(l.caminho);
     }
     ctx!.setLineDash([]);
+    ctx!.lineCap = 'butt';
     lotes = new Map();
   }
 
@@ -402,87 +442,149 @@ export function criarVista(
       }
 
       const [chave, cor, alfaLinha] = estilo(linha, papel, cena);
-      if (!alfaLinha) continue;
-      const alfaBase = sombra ? alfaLinha * 0.4 : alfaLinha;
+      let alfaBase = sombra ? alfaLinha * 0.4 : alfaLinha;
+      if (linha.soPorBaixo) {
+        alfaBase *= clamp(0.5 + ((linha.yMin + linha.yMax) / 2 - camera.yOlho) / 3, 0, 1);
+      }
+      if (!alfaBase) continue;
       const semente = (linha.id * 131 + (sombra ? 977 : 0)) | 0;
+      const raioDoAnel =
+        linha.raio < RAIO_COLUNA + 0.01 || (papel === 'ambiente' && !linha.reta) ? linha.raio : 0;
       let x0 = 0;
       let y0 = 0;
-      let z0 = 0;
       let xv0 = 0;
       let yMundo0 = 0;
+      let zv0 = 0;
+      let tx0 = 0;
+      let ty0 = 0;
       let prof0 = 1;
+      let frente0 = 0;
+      let esquerda0 = 0;
+      let direita0 = 0;
 
       for (let i = 0; i < n; i++) {
         const yMundo = p[i * 3 + 1];
         projetar(p[i * 3], yMundo, p[i * 3 + 2]);
-        let x = px;
-        let y = py;
+        const xv = pxv;
+        const zv = pz;
+        const profFim = prof;
+        let tx = 0;
+        let ty = 0;
         if (tremor) {
           const j = (semente + i * 7) & (QTD_TREMOR - 1);
-          x += TREMOR[j] * 2 * tremor;
-          y += TREMOR[(j + QTD_TREMOR / 2) & (QTD_TREMOR - 1)] * 2 * tremor;
+          tx = TREMOR[j] * 2 * tremor;
+          ty = TREMOR[(j + QTD_TREMOR / 2) & (QTD_TREMOR - 1)] * 2 * tremor;
         }
+        const x = px + tx;
+        const y = py + ty;
+        // Positivos na frente do eixo (ou do contorno, nos anéis) e dentro da sombra da coluna.
+        const frente = topo ? 1 : raioDoAnel ? deFrente(raioDoAnel, xv, zv) : zv + 0.05;
+        const esquerda = topo ? -1 : ladoDa(quinaE, xv, zv);
+        const direita = topo ? -1 : -ladoDa(quinaD, xv, zv);
+
         if (i > 0) {
           const foraDaTela =
             (y < -20 && y0 < -20) ||
             (y > H + 20 && y0 > H + 20) ||
             (x < -20 && x0 < -20) ||
             (x > W + 20 && x0 > W + 20);
-          if (prof > 3 && prof0 > 3 && !foraDaTela) {
-            const zMeio = (pz + z0) / 2;
-            const atras = !topo && zMeio < -0.05;
-            const atrasDaColuna =
-              !topo && zMeio < 0 && Math.abs((pxv + xv0) / 2) < RAIO_COLUNA * 0.98;
-
-            if (!(sombra && atras)) {
-              let alfa = alfaBase * esmaecer((y + y0) / 2);
-              if (cena.luzes && papel === 'ambiente') {
-                alfa *= luzNaParede(cena.luzes, (yMundo + yMundo0) / 2);
-              }
-              if (topo) {
-                alfa *= clamp(1.25 - (prof - 30) / 42, 0.12, 1) * 0.72;
-                if (papel === 'ambiente') alfa *= 0.8;
-              } else if (papel === 'ambiente') alfa *= atras ? 0.45 : 1;
-              else if (papel === 'escada') alfa *= atrasDaColuna ? 0.1 : atras ? 0.38 : 1;
-
-              const nivelAlfa = Math.round(Math.min(1, alfa) * 20);
-              if (nivelAlfa > 0) {
-                const fino = atras || papel === 'ambiente';
-                const lote = obterLote(
-                  chave,
-                  cor,
-                  nivelAlfa,
-                  papel !== 'construcao' && atras,
-                  fino ? 0.75 : 1,
+          if (profFim > 3 && prof0 > 3 && !foraDaTela) {
+            // O trecho muda de traço no ponto exato em que passa para trás, não na emenda.
+            const c1 = cruzamento(frente0, frente);
+            const c2 = cruzamento(esquerda0, esquerda);
+            const c3 = cruzamento(direita0, direita);
+            let de = 0;
+            let ax = x0;
+            let ay = y0;
+            while (de < 1) {
+              let ate = 1;
+              if (c1 > de && c1 < ate) ate = c1;
+              if (c2 > de && c2 < ate) ate = c2;
+              if (c3 > de && c3 < ate) ate = c3;
+              let bx = x;
+              let by = y;
+              if (ate < 1) {
+                projetarVista(
+                  xv0 + (xv - xv0) * ate,
+                  yMundo0 + (yMundo - yMundo0) * ate,
+                  zv0 + (zv - zv0) * ate,
                 );
-                let [ax, ay, bx, by] = [x0, y0, x, y];
-                if (linha.reta && dev) {
-                  // Passa um pouco das pontas, como traço à mão.
-                  const dx = bx - ax;
-                  const dy = by - ay;
-                  const l = Math.hypot(dx, dy) || 1;
-                  const s1 = 4 + ruido(linha.id * 3.1 + (sombra ? 1 : 0)) * 9;
-                  const s2 = 4 + ruido(linha.id * 5.7 + (sombra ? 1 : 0)) * 9;
-                  ax -= (dx / l) * s1;
-                  ay -= (dy / l) * s1;
-                  bx += (dx / l) * s2;
-                  by += (dy / l) * s2;
-                }
-                // Emenda na polilinha anterior quando possível: menos subcaminhos.
-                if (lote.ux !== ax || lote.uy !== ay) lote.caminho.moveTo(ax, ay);
-                lote.caminho.lineTo(bx, by);
-                lote.ux = bx;
-                lote.uy = by;
+                bx = px + tx0 + (tx - tx0) * ate;
+                by = py + ty0 + (ty - ty0) * ate;
               }
+              const meio = (de + ate) / 2;
+              const atras = frente0 + (frente - frente0) * meio < 0;
+              const atrasDaColuna =
+                atras &&
+                esquerda0 + (esquerda - esquerda0) * meio > 0 &&
+                direita0 + (direita - direita0) * meio > 0;
+
+              if (!(sombra && atras)) {
+                let alfa = alfaBase * esmaecer((ay + by) / 2);
+                if (cena.luzes && papel === 'ambiente') {
+                  alfa *= luzNaParede(cena.luzes, yMundo0 + (yMundo - yMundo0) * meio);
+                }
+                if (topo) {
+                  alfa *= clamp(1.25 - (profFim - 30) / 42, 0.12, 1) * 0.72;
+                  if (papel === 'ambiente') alfa *= 0.8;
+                } else if (papel === 'ambiente') alfa *= atras ? 0.45 : 1;
+                else if (papel === 'escada') alfa *= atrasDaColuna ? 0.1 : atras ? 0.38 : 1;
+
+                const nivelAlfa = Math.round(Math.min(1, alfa) * 20);
+                if (nivelAlfa > 0) {
+                  const lote = obterLote(
+                    chave,
+                    cor,
+                    nivelAlfa,
+                    papel !== 'construcao' && atras,
+                    atras || papel === 'ambiente' ? 0.75 : 1,
+                  );
+                  let ex = ax;
+                  let ey = ay;
+                  let fx = bx;
+                  let fy = by;
+                  if (linha.reta && dev) {
+                    // Passa um pouco das pontas, como traço à mão.
+                    const dx = x - x0;
+                    const dy = y - y0;
+                    const l = Math.hypot(dx, dy) || 1;
+                    if (de === 0) {
+                      const sobra = 4 + ruido(linha.id * 3.1 + (sombra ? 1 : 0)) * 9;
+                      ex -= (dx / l) * sobra;
+                      ey -= (dy / l) * sobra;
+                    }
+                    if (ate === 1) {
+                      const sobra = 4 + ruido(linha.id * 5.7 + (sombra ? 1 : 0)) * 9;
+                      fx += (dx / l) * sobra;
+                      fy += (dy / l) * sobra;
+                    }
+                  }
+                  // Emenda no traço anterior quando um acaba onde o outro começa: a quina fecha
+                  // e o tracejado segue no mesmo ritmo.
+                  const emenda = Math.abs(lote.ux - ex) < 0.01 && Math.abs(lote.uy - ey) < 0.01;
+                  if (!emenda) lote.caminho.moveTo(ex, ey);
+                  lote.caminho.lineTo(fx, fy);
+                  lote.ux = fx;
+                  lote.uy = fy;
+                }
+              }
+              de = ate;
+              ax = bx;
+              ay = by;
             }
           }
         }
         x0 = x;
         y0 = y;
-        z0 = pz;
-        xv0 = pxv;
+        xv0 = xv;
         yMundo0 = yMundo;
-        prof0 = prof;
+        zv0 = zv;
+        tx0 = tx;
+        ty0 = ty;
+        prof0 = profFim;
+        frente0 = frente;
+        esquerda0 = esquerda;
+        direita0 = direita;
       }
     }
   }
@@ -508,7 +610,7 @@ export function criarVista(
       [-RAIO_COLUNA, 0.16, 13],
       [RAIO_COLUNA, 0.16, 14],
     ];
-    for (const [r, alfa, semente] of guias) vertical(r, A, alfa, opcoes(semente));
+    for (const [r, alfa, semente] of guias) vertical([r, 0], A, alfa, opcoes(semente));
 
     for (let j = 0; j <= ultimo; j++) {
       const y = -j * ALTURA;
@@ -516,7 +618,7 @@ export function criarVista(
       const [xe, ye] = naTela(-RAIO_ESCADA, y);
       const [xd, yd] = naTela(RAIO_ESCADA, y);
       tracoTela(xe - 70, ye, xd + 70, yd, A, 0.3, opcoes(20 + j));
-      rotulo(`N${rascunho.rotulos[j]}  y ${cota(y)}`, xd + 76, yd - 9, 0.7);
+      rotulo(`${rascunho.rotulos[j]}  y ${cota(y)}`, xd + 76, yd - 9, 0.7);
       if (j < ultimo) {
         const [xe2, ye2] = naTela(-RAIO_ESCADA, y - ALTURA);
         const [xd2, yd2] = naTela(RAIO_ESCADA, y - ALTURA);
@@ -610,12 +712,33 @@ export function criarVista(
     ctx!.stroke();
   }
 
-  const curva = (r: number, a: number, b: number, y: number) =>
-    Array.from({ length: 13 }, (_, i) => polar(r, a + ((b - a) * i) / 12, y));
+  const curva = (r: number, a: number, b: number, y: number) => {
+    const n = Math.ceil(Math.abs(b - a) / 0.04);
+    return Array.from({ length: n + 1 }, (_, i) => polar(r, a + ((b - a) * i) / n, y));
+  };
+
+  /** Daqui até o `restore`, nada é traçado por cima da coluna. */
+  function recortarColuna() {
+    const { largura, altura } = tamanho;
+    const alto = Math.min(geo.yTeto, camera.yAlvo + 26);
+    const baixo = Math.max(geo.yChao, camera.yAlvo - 26);
+    const fora = new Path2D();
+    fora.rect(0, 0, largura, altura);
+    fora.moveTo(...naTela(quinaE[0], alto, quinaE[1]));
+    fora.lineTo(...naTela(quinaD[0], alto, quinaD[1]));
+    fora.lineTo(...naTela(quinaD[0], baixo, quinaD[1]));
+    fora.lineTo(...naTela(quinaE[0], baixo, quinaE[1]));
+    ctx!.clip(fora, 'evenodd');
+  }
 
   /** O patamar em traço cheio, e dele uma passarela até cada porta. */
   function desenharPortas({ nivel, angulos, abertas, presenca }: Portas) {
     if (presenca < 0.02) return;
+    ctx!.save();
+    ctx!.lineCap = 'round';
+    ctx!.lineJoin = 'round';
+    projetar(...polar(RAIO_COLUNA, anguloDoNivel(nivel), 0));
+    if (pz < 0) recortarColuna();
     const y = -nivel * ALTURA;
     const alto = y + ALTURA_PORTA;
     const A = CORES.ambar;
@@ -629,7 +752,8 @@ export function criarVista(
 
     const [de, ate] = [angulos[0] - 0.34, angulos[angulos.length - 1] + 0.34];
     traco(curva(RAIO_PORTA, de, ate, y), CORES.apoio, 0.5 * presenca);
-    traco(curva(RAIO_PORTA, de, ate, y - 0.3), CORES.apoio, 0.3 * presenca);
+    const [quina, outra] = [de, ate].map((t) => polar(RAIO_PORTA, t, y));
+    traco([quina, ...curva(RAIO_PORTA, de, ate, y - 0.3), outra], CORES.apoio, 0.3 * presenca);
 
     // com uma porta aberta, as outras esfriam
     const maior = Math.max(...abertas);
@@ -669,25 +793,24 @@ export function criarVista(
       }
 
       // a folha gira na dobradiça, pra dentro do poço
-      const meia = MEIA_PORTA * 0.82;
-      const [hx, , hz] = polar(RAIO_PORTA, a + meia, y);
-      const [fx, , fz] = polar(RAIO_PORTA, a - meia, y);
+      const [hx, , hz] = polar(RAIO_PORTA, a + MEIA_PORTA, y);
+      const [fx, , fz] = polar(RAIO_PORTA, a - MEIA_PORTA, y);
       const giro = aberta * 1.75;
       const x = hx + (fx - hx) * Math.cos(giro) + (fz - hz) * Math.sin(giro);
       const z = hz + (fz - hz) * Math.cos(giro) - (fx - hx) * Math.sin(giro);
-      const topo = alto - 0.22;
       traco(
         [
           [hx, y, hz],
           [x, y, z],
-          [x, topo, z],
-          [hx, topo, hz],
+          [x, alto, z],
+          [hx, alto, hz],
         ],
         cor,
         alfa * (0.6 + 0.35 * aberta),
         { espessura: 0.75 + aberta / 4 },
       );
     });
+    ctx!.restore();
   }
 
   function nomearPortas({ nivel, nomes, angulos, abertas, presenca }: Portas) {
@@ -709,16 +832,20 @@ export function criarVista(
     ctx!.clearRect(0, 0, tamanho.largura, tamanho.altura);
 
     if (!topo) {
-      vertical(0, CORES.ambar, dev ? 0.4 : 0.22, { dev, semente: 1, tracejado: [10, 4, 2, 4] });
-      vertical(-RAIO_PAREDE, CORES.apoio, dev ? 0.3 : 0.2, { dev, semente: 8 });
-      vertical(RAIO_PAREDE, CORES.apoio, dev ? 0.3 : 0.2, { dev, semente: 7 });
+      vertical([0, 0], CORES.ambar, dev ? 0.4 : 0.22, {
+        dev,
+        semente: 1,
+        tracejado: [10, 4, 2, 4],
+      });
+      vertical(contorno(RAIO_PAREDE, -1), CORES.apoio, dev ? 0.3 : 0.2, { dev, semente: 8 });
+      vertical(contorno(RAIO_PAREDE, 1), CORES.apoio, dev ? 0.3 : 0.2, { dev, semente: 7 });
     }
     tracar(geo.ambiente, 'ambiente', cena);
     descarregar();
 
     if (!topo) {
-      vertical(-RAIO_COLUNA, CORES.apoio, 0.55, { dev, semente: 2 });
-      vertical(RAIO_COLUNA, CORES.apoio, 0.55, { dev, semente: 3 });
+      vertical(quinaE, CORES.apoio, 0.55, { dev, semente: 2 });
+      vertical(quinaD, CORES.apoio, 0.55, { dev, semente: 3 });
       // antes da oclusão: a escada que passa na frente esconde a porta
       for (const portas of cena.portas ?? []) desenharPortas(portas);
       ocultarAtras();
