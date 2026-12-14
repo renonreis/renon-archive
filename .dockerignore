@@ -3,6 +3,8 @@
 .next
 node_modules
 tests
+deploy
+docs
 playwright-report
 test-results
 *.md
