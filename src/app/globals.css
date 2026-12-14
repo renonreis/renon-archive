@@ -4,6 +4,8 @@
 @custom-variant baixo (@media (height < 600px));
 /* notebook: largo, mas baixo. Aperta o respiro para a cena caber inteira */
 @custom-variant curto (@media (width >= 961px) and (height < 800px));
+/* a sala do servidor ao lado do texto: baixa ou estreita, só cabe compacta */
+@custom-variant justo (@media (width >= 961px) and ((height < 800px) or (width < 1101px)));
 /* celular com a barra do navegador aberta: sobra pouca altura pra lista e escada */
 @custom-variant apertado (@media (width < 961px) and (height < 700px));
 /* onde cabe um registro inteiro: aí a cena prende na tela */
