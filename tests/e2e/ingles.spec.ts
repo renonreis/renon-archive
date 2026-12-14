@@ -73,13 +73,15 @@ test('o 404 embaixo de /en é em inglês', async ({ page, erros }) => {
   erros.length = 0;
 });
 
-test('em inglês nada transborda, nem nas salas, mais do que em português', async ({ page }) => {
-  const medir = async (caminho: string) => {
-    await abrir(page, '#anexos', caminho);
-    const sobras: Record<string, number> = {};
-    for (const id of ['softlan', 'triquetra', 'servidor']) {
+// Uma sala por teste, e da tela larga pra estreita: no CI, sem placa de vídeo, desenhar em 1920 px
+// na resolução do iPhone é lento, e o próximo clique esperaria por isso.
+for (const id of ['softlan', 'triquetra', 'servidor'])
+  test(`em inglês a sala ${id} não transborda mais do que em português`, async ({ page }) => {
+    const medir = async (caminho: string) => {
+      await abrir(page, '#anexos', caminho);
       await page.locator(`[aria-controls=sala-${id}]`).click();
-      for (const width of [320, 390, 641, 768, 961, 1181, 1440, 1920]) {
+      const sobras: Record<string, number> = {};
+      for (const width of [1920, 1440, 1181, 961, 768, 641, 390, 320]) {
         await page.setViewportSize({ width, height: 800 });
         const [pagina, sala] = await page.evaluate((alvo) => {
           const { documentElement: html } = document;
@@ -87,15 +89,14 @@ test('em inglês nada transborda, nem nas salas, mais do que em português', asy
           return [html.scrollWidth - html.clientWidth, el.scrollHeight - el.clientHeight];
         }, id);
         expect(pagina, `${caminho} em ${width}px`).toBe(0);
-        sobras[`${id} em ${width}px`] = sala;
+        sobras[`${width}px`] = sala;
       }
-    }
-    return sobras;
-  };
-  const portugues = await medir('/');
-  for (const [onde, sobra] of Object.entries(await medir('/en')))
-    expect(sobra, onde).toBeLessThanOrEqual(portugues[onde] + 1);
-});
+      return sobras;
+    };
+    const portugues = await medir('/');
+    for (const [onde, sobra] of Object.entries(await medir('/en')))
+      expect(sobra, onde).toBeLessThanOrEqual(portugues[onde] + 1);
+  });
 
 test.describe('axe em inglês', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
