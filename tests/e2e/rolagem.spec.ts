@@ -3,6 +3,13 @@ import { abrir, expect, test } from './base';
 
 /** Em que altura de tela a página parou. */
 const tela = (page: Page) => page.evaluate(() => scrollY / innerHeight);
+/** Em que altura de tela fica uma parada dos anexos: a planta é a 0. */
+const topo = (page: Page, passo: number) =>
+  page.evaluate(
+    (p) =>
+      (document.getElementById('anexos')!.getBoundingClientRect().top + scrollY) / innerHeight + p,
+    passo,
+  );
 
 test.describe('mouse', () => {
   test.skip(({ isMobile }) => isMobile, 'no toque quem encaixa é o navegador');
@@ -31,6 +38,44 @@ test.describe('mouse', () => {
     await girar(page, -1);
     await expect(indice).toBeVisible();
     await noMenu('descida');
+  });
+
+  test('nos anexos, cada gesto abre a sala seguinte, e depois da última vem o diário', async ({
+    page,
+  }) => {
+    await abrir(page, '#anexos');
+    const aberta = page.locator('[id^=sala-]:not([hidden])');
+    await expect(aberta).toHaveCount(0);
+    for (const sala of ['Este site', 'Softlan', 'Triquetra', 'Meu servidor']) {
+      await girar(page, 1);
+      await expect(aberta).toHaveAccessibleName(new RegExp(sala));
+      await expect(aberta).toBeInViewport({ ratio: 0.95 });
+    }
+    await girar(page, 1);
+    await expect(page.locator('nav a[href="#bordo"]')).toHaveAttribute('aria-current', 'true');
+    await girar(page, -1);
+    await expect(aberta).toHaveAccessibleName(/Meu servidor/);
+    // a porta leva à parada da sala, e voltar pra planta, à primeira
+    await page.locator('[aria-controls=sala-softlan]').click();
+    await expect(aberta).toHaveAccessibleName(/Softlan/);
+    await expect.poll(() => tela(page)).toBeCloseTo(await topo(page, 2), 2);
+    await aberta.getByRole('button', { name: /voltar pra planta/ }).click();
+    await expect(aberta).toHaveCount(0);
+    await expect.poll(() => tela(page)).toBeCloseTo(await topo(page, 0), 2);
+  });
+
+  test('onde a cena não cabe, os anexos são uma seção comum, e a sala abre no clique', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 961, height: 800 });
+    await abrir(page, '#anexos');
+    await expect(page.locator('#anexos')).toHaveAttribute('data-solta');
+    await page.locator('[aria-controls=sala-site]').click();
+    await expect(page.getByRole('region', { name: /Este site/ })).toBeVisible();
+    const altura = await page
+      .locator('#anexos')
+      .evaluate((el: HTMLElement) => el.offsetHeight / innerHeight);
+    expect(altura).toBeLessThan(1.5);
   });
 
   test('com um projeto aberto, a página embaixo não anda', async ({ page }) => {

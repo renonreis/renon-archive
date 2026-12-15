@@ -118,8 +118,19 @@ export const pt: Conteudo = {
   // O que não é empresa: fica fora da escada, em salas ao lado dela.
   anexos: [
     {
-      id: 'softlan',
+      id: 'site',
       n: 'A1',
+      nome: 'Este site',
+      etiqueta: 'ESTE SITE',
+      meta: 'Com agentes · 2026',
+      texto:
+        'Um dos meus primeiros projetos feitos com agentes. Eles desenham e programam; a ideia e a palavra final são minhas.',
+      tecnologias: ['Next.js', 'Canvas 2D', 'Playwright', 'Docker'],
+      entrar: 'ver como foi feito',
+    },
+    {
+      id: 'softlan',
+      n: 'A2',
       nome: 'Softlan',
       etiqueta: 'SOFTLAN',
       meta: 'Freela · 2025',
@@ -129,7 +140,7 @@ export const pt: Conteudo = {
     },
     {
       id: 'triquetra',
-      n: 'A2',
+      n: 'A3',
       nome: 'Triquetra',
       etiqueta: 'TRIQUETRA',
       meta: 'Open source · 2026',
@@ -140,7 +151,7 @@ export const pt: Conteudo = {
     },
     {
       id: 'servidor',
-      n: 'A3',
+      n: 'A4',
       nome: 'Meu servidor',
       etiqueta: 'SERVIDOR',
       meta: 'VPS · 2026',
@@ -150,6 +161,40 @@ export const pt: Conteudo = {
       entrar: 'entrar no servidor',
     },
   ],
+  // A troca do ícone da aba, de ponta a ponta.
+  site: {
+    quem: { eu: 'Eu', agentes: 'Agentes', ci: 'CI' },
+    passos: [
+      { quem: 'eu', nome: 'Pedido', nota: 'trocar o ícone da aba' },
+      { quem: 'agentes', nome: 'Propostas', nota: '27 rascunhos, 4 na mesa', rascunhos: true },
+      { quem: 'eu', nome: 'Escolha', nota: 'fica uma, saem três' },
+      { quem: 'agentes', nome: 'Código', nota: 'numa PR, pra eu revisar' },
+      { quem: 'ci', nome: 'Testes', nota: '3 aparelhos e o peso' },
+      { quem: 'eu', nome: 'Pode publicar', nota: 'sem o meu ok, não entra' },
+      { quem: 'ci', nome: 'No ar', nota: 'em minutos, sozinho' },
+    ],
+    nota: 'Um pedido de verdade: o ícone que está na aba do seu navegador agora.',
+    links: [
+      {
+        texto: 'ver as decisões',
+        url: 'https://github.com/renonreis/renon-archive/blob/main/docs/decisoes.md',
+      },
+    ],
+    rascunhos: {
+      abrir: 'ver os rascunhos',
+      voltar: 'voltar pro caminho',
+      titulo: '27 rascunhos do ícone deste site',
+      descricao:
+        'Vinte e sete rascunhos de ícone, em cinza. Os quatro que viraram proposta estão em cor.',
+      propostas: '4 propostas',
+      propostasNota: 'lado a lado, pra eu escolher',
+      nomes: ['a escada vista de cima', 'o degrau', 'a inicial', 'a porta'],
+      escolha: 'Fica uma.',
+      escolhaNota: 'a escada, vista de cima',
+      testes: 'o site, testado de novo',
+      noAr: 'no ar, sozinho',
+    },
+  },
   softlan: {
     origens: [
       { rotulo: 'No cartório', nome: 'Backup', nota: 'um script da Softlan manda o resultado' },

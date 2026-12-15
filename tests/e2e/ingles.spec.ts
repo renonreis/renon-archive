@@ -75,7 +75,7 @@ test('o 404 embaixo de /en é em inglês', async ({ page, erros }) => {
 
 // Uma sala por teste, e da tela larga pra estreita: no CI, sem placa de vídeo, desenhar em 1920 px
 // na resolução do iPhone é lento, e o próximo clique esperaria por isso.
-for (const id of ['softlan', 'triquetra', 'servidor'])
+for (const id of ['site', 'softlan', 'triquetra', 'servidor'])
   test(`em inglês a sala ${id} não transborda mais do que em português`, async ({ page }) => {
     const medir = async (caminho: string) => {
       await abrir(page, '#anexos', caminho);

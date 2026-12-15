@@ -229,6 +229,36 @@ test('a sala da Softlan mostra o caminho do dado sem cortar nada', async ({ page
   await expect(porta).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('a sala deste site conta um pedido, e as propostas abrem os rascunhos', async ({ page }) => {
+  await abrir(page, '#anexos');
+  const sala = page.getByRole('region', { name: /Este site/ });
+  await page.locator('[aria-controls=sala-site]').click();
+  await expect(sala).toBeInViewport({ ratio: 0.8 });
+  for (const passo of ['Pedido', 'Escolha', 'Código', 'Testes', 'Pode publicar', 'No ar'])
+    await expect(sala.getByText(passo, { exact: true })).toBeVisible();
+  await expect(sala.getByRole('link', { name: /ver as decisões/ })).toHaveAttribute(
+    'href',
+    'https://github.com/renonreis/renon-archive/blob/main/docs/decisoes.md',
+  );
+  await expect(sala).not.toContainText('PR 10');
+
+  // pelo teclado: abre os rascunhos, e o foco volta pras propostas na volta
+  const propostas = sala.getByRole('button', { name: /Propostas.*ver os rascunhos/ });
+  await propostas.press('Enter');
+  await expect(sala.getByRole('img', { name: /Vinte e sete rascunhos/ })).toBeVisible();
+  await expect(sala.getByRole('img', { name: 'a escada vista de cima' })).toBeVisible();
+  await expect(sala.getByRole('button', { name: /voltar pro caminho/ })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(propostas).toBeFocused();
+
+  // a sala reabre no caminho, não nos rascunhos
+  await propostas.click();
+  await page.keyboard.press('Escape');
+  await expect(sala).toBeHidden();
+  await page.locator('[aria-controls=sala-site]').click();
+  await expect(sala.getByText('Pedido', { exact: true })).toBeVisible();
+});
+
 test('na sala da Triquetra, cada arco do nó abre um desenho', async ({ page }) => {
   await abrir(page, '#anexos');
   const sala = page.getByRole('region', { name: /Triquetra/ });
@@ -278,11 +308,12 @@ test('dá pra passar de uma sala dos anexos direto pra outra', async ({ page }) 
 test('sair dos anexos com uma sala aberta devolve a planta', async ({ page }) => {
   await abrir(page, '#anexos');
   const sala = page.getByRole('region', { name: /Meu servidor/ });
-  await page.locator('#anexos li button').last().click();
+  await page.locator('[aria-controls=sala-servidor]').click();
   await expect(sala).toBeVisible();
   await page.locator('#operador').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
-  await expect(sala).toBeHidden();
+  await expect(page.locator('nav a[href="#operador"]')).toHaveAttribute('aria-current', 'true');
   await page.locator('#anexos').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+  await expect(sala).toBeHidden();
   await expect(page.locator('.planta:visible')).toHaveCSS('opacity', '1');
 });
 

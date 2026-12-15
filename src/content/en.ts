@@ -142,8 +142,19 @@ export const en: Conteudo = {
 
   anexos: [
     {
-      id: 'softlan',
+      id: 'site',
       n: 'A1',
+      nome: 'This site',
+      etiqueta: 'THIS SITE',
+      meta: 'With agents · 2026',
+      texto:
+        'One of my first projects built with agents. They design and code; the idea and the final word are mine.',
+      tecnologias: ['Next.js', 'Canvas 2D', 'Playwright', 'Docker'],
+      entrar: 'see how it was made',
+    },
+    {
+      id: 'softlan',
+      n: 'A2',
       nome: 'Softlan',
       etiqueta: 'SOFTLAN',
       meta: 'Freelance · 2025',
@@ -153,7 +164,7 @@ export const en: Conteudo = {
     },
     {
       id: 'triquetra',
-      n: 'A2',
+      n: 'A3',
       nome: 'Triquetra',
       etiqueta: 'TRIQUETRA',
       meta: 'Open source · 2026',
@@ -164,7 +175,7 @@ export const en: Conteudo = {
     },
     {
       id: 'servidor',
-      n: 'A3',
+      n: 'A4',
       nome: 'My server',
       etiqueta: 'SERVER',
       meta: 'VPS · 2026',
@@ -174,6 +185,38 @@ export const en: Conteudo = {
       entrar: 'enter the server',
     },
   ],
+  site: {
+    quem: { eu: 'Me', agentes: 'Agents', ci: 'CI' },
+    passos: [
+      { quem: 'eu', nome: 'Request', nota: 'change the tab icon' },
+      { quem: 'agentes', nome: 'Proposals', nota: '27 drafts, 4 kept', rascunhos: true },
+      { quem: 'eu', nome: 'Choice', nota: 'one stays, three go' },
+      { quem: 'agentes', nome: 'Code', nota: 'in a PR, for my review' },
+      { quem: 'ci', nome: 'Tests', nota: '3 devices and the weight' },
+      { quem: 'eu', nome: 'Ship it', nota: 'not without my ok' },
+      { quem: 'ci', nome: 'Live', nota: 'in minutes, on its own' },
+    ],
+    nota: 'A real request: the icon on your browser tab right now.',
+    links: [
+      {
+        texto: 'see the decisions',
+        url: 'https://github.com/renonreis/renon-archive/blob/main/docs/decisoes.md',
+      },
+    ],
+    rascunhos: {
+      abrir: 'see the drafts',
+      voltar: 'back to the path',
+      titulo: '27 drafts of this site’s icon',
+      descricao: 'Twenty-seven icon drafts, in gray. The four that became proposals are in color.',
+      propostas: '4 proposals',
+      propostasNota: 'side by side, for me to pick',
+      nomes: ['the staircase from above', 'the step', 'the initial', 'the door'],
+      escolha: 'One stays.',
+      escolhaNota: 'the staircase, from above',
+      testes: 'the site, tested again',
+      noAr: 'live, on its own',
+    },
+  },
   softlan: {
     origens: [
       { rotulo: 'Notary office', nome: 'Backup', nota: 'a Softlan script sends the result' },

@@ -31,6 +31,18 @@ for (const [nome, ancora] of [
   });
 }
 
+test('axe: dentro deste site, no caminho e nos rascunhos', async ({ page }) => {
+  await abrir(page, '#anexos');
+  await page.getByRole('button', { name: /ver como foi feito/ }).click();
+  const sala = page.getByRole('region', { name: /Este site/ });
+  await expect(sala).toBeVisible();
+  await page.waitForTimeout(500);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await sala.getByRole('button', { name: /Propostas/ }).click();
+  await page.waitForTimeout(500);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+});
+
 test('axe: dentro do servidor', async ({ page }) => {
   await abrir(page, '#anexos');
   await page.getByRole('button', { name: /entrar no servidor/ }).click();

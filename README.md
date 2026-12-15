@@ -57,7 +57,7 @@ src/
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Textos, níveis, diário, inventário, contatos, "jogando agora" | `src/content/pt.ts`                                                            |
 | Um projeto ou a prancha dele                                  | `src/content/pt-registros.ts`                                                  |
-| Os anexos e o que há dentro de cada sala                      | `anexos`, `softlan`, `triquetra` e `servidor`, em `src/content/pt.ts`          |
+| Os anexos e o que há dentro de cada sala                      | `anexos`, `site`, `softlan`, `triquetra` e `servidor`, em `src/content/pt.ts`  |
 | Nomes, empresa e assuntos que os buscadores leem              | `src/app/perfil.ts`                                                            |
 | A foto                                                        | `node scripts/retrato.mjs foto.png [esquerda,topo,largura]` gera `retrato.png` |
 | Cores, fontes, espaçamento                                    | `src/app/globals.css`, bloco `@theme`                                          |
