@@ -148,7 +148,7 @@ export const en: Conteudo = {
       etiqueta: 'THIS SITE',
       meta: 'With agents · 2026',
       texto:
-        'One of my first projects built with agents. They design and code; the idea and the final word are mine.',
+        'One of my first projects built with agents. They design and code; the idea and the final say are mine.',
       tecnologias: ['Next.js', 'Canvas 2D', 'Playwright', 'Docker'],
       entrar: 'see how it was made',
     },

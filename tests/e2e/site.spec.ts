@@ -240,6 +240,21 @@ test('a sala deste site conta um pedido, e as propostas abrem os rascunhos', asy
   await expect(sala.getByRole('link')).toHaveCount(0);
   await expect(sala).not.toContainText('PR 10');
 
+  // nenhuma nota some em reticências nem vaza da caixa, do celular de 320 ao notebook
+  // (rótulos escondidos pra leitor de tela têm 1 px e ficam de fora)
+  for (const width of [320, 390, 1024, 1366, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const problemas = await sala.evaluate((el) => [
+      ...[...el.querySelectorAll('li[data-quem] span')]
+        .filter((s) => s.clientWidth > 1 && s.scrollWidth > s.clientWidth + 1)
+        .map((s) => `cortada: ${s.textContent}`),
+      ...[...el.querySelectorAll('li[data-quem]')]
+        .filter((li) => li.scrollHeight > li.clientHeight + 1)
+        .map((li) => `vaza: ${li.textContent}`),
+    ]);
+    expect(problemas, `${width}px`).toEqual([]);
+  }
+
   // pelo teclado: abre os rascunhos, e o foco volta pras propostas na volta
   const propostas = sala.getByRole('button', { name: /Propostas.*ver os rascunhos/ });
   await propostas.press('Enter');

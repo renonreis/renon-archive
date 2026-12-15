@@ -41,9 +41,9 @@ export function Site(props: PropsDaSala) {
 
 /** Em que coluna fica cada um. Na sala estreita as colunas se sobrepõem, em degrau. */
 const COLUNA: Record<Quem, string> = {
-  eu: 'col-[1/span_3] @min-[560px]:col-[1]',
-  agentes: 'col-[2/span_3] @min-[560px]:col-[2]',
-  ci: 'col-[3/span_3] @min-[560px]:col-[3]',
+  eu: 'col-[1/span_3] @min-[660px]:col-[1]',
+  agentes: 'col-[2/span_3] @min-[660px]:col-[2]',
+  ci: 'col-[3/span_3] @min-[660px]:col-[3]',
 };
 const CAIXA: Record<Quem, string> = {
   eu: 'bg-ambar text-fundo',
@@ -57,9 +57,9 @@ const COR_DO_NOME: Record<Quem, string> = {
 };
 
 const ROTULO =
-  'text-nano tracking-[0.08em] whitespace-nowrap uppercase @min-[560px]:text-micro @min-[560px]:tracking-[0.1em]';
-const NOME = 'font-serif text-[19px]/5 whitespace-nowrap @min-[560px]:text-[24px]/6';
-const NOTA = 'block truncate text-nano @min-[560px]:text-micro';
+  'text-nano tracking-[0.08em] whitespace-nowrap uppercase @min-[660px]:text-micro @min-[660px]:tracking-[0.1em]';
+const NOME = 'font-serif text-[19px]/5 whitespace-nowrap @min-[660px]:text-[24px]/6';
+const NOTA = 'block text-nano text-pretty @min-[660px]:truncate @min-[660px]:text-micro';
 
 interface Linha {
   d: string;
@@ -139,16 +139,16 @@ function Caminho({
       </svg>
       <ol
         ref={lista}
-        className="grid min-h-0 flex-1 grid-cols-5 grid-rows-[0_1fr_1.7fr_1fr_1fr_1fr_1fr_1fr] gap-x-0 gap-y-2 p-2.5 @min-[560px]:grid-cols-3 @min-[560px]:grid-rows-[auto_1fr_1.7fr_1fr_1fr_1fr_1fr_1fr] @min-[560px]:gap-x-4.5 @min-[560px]:gap-y-2.5 @min-[560px]:p-4 @min-[560px]:pt-3"
+        className="grid min-h-0 flex-1 grid-cols-5 grid-rows-[0_1fr_1.7fr_1fr_1fr_1fr_1fr_1fr] gap-x-0 gap-y-2 p-2.5 @min-[660px]:grid-cols-3 @min-[660px]:grid-rows-[auto_1fr_1.7fr_1fr_1fr_1fr_1fr_1fr] @min-[660px]:gap-x-4 @min-[660px]:gap-y-2.5 @min-[660px]:p-4 @min-[660px]:pt-3"
       >
-        <li className="sr-only col-[3] row-start-2 self-center text-micro text-apoio @min-[560px]:not-sr-only">
+        <li className="sr-only col-[3] row-start-2 self-center text-micro text-apoio @min-[660px]:not-sr-only">
           {site.nota}
         </li>
         {(Object.keys(COLUNA) as Quem[]).map((q) => (
           <li
             key={q}
             aria-hidden
-            className={`${COLUNA[q]} ${ROTULO} row-start-1 hidden self-end @min-[560px]:block ${q === 'ci' ? 'text-apoio' : 'text-ambar'}`}
+            className={`${COLUNA[q]} ${ROTULO} row-start-1 hidden self-end @min-[660px]:block ${q === 'ci' ? 'text-apoio' : 'text-ambar'}`}
           >
             {site.quem[q]}
           </li>
@@ -158,7 +158,7 @@ function Caminho({
             <>
               <span className="flex items-baseline justify-between gap-2">
                 <span className={NOME}>{passo.nome}</span>
-                <span className={`${ROTULO} @min-[560px]:sr-only ${COR_DO_NOME[passo.quem]}`}>
+                <span className={`${ROTULO} @min-[660px]:sr-only ${COR_DO_NOME[passo.quem]}`}>
                   {site.quem[passo.quem]}
                 </span>
               </span>
@@ -179,20 +179,20 @@ function Caminho({
               key={passo.nome}
               data-quem={passo.quem}
               style={{ gridRowStart: i + 2 }}
-              className={`${COLUNA[passo.quem]} flex min-h-0 min-w-0 flex-col justify-center overflow-hidden ${CAIXA[passo.quem]}`}
+              className={`${COLUNA[passo.quem]} flex min-w-0 flex-col justify-center @min-[660px]:min-h-0 @min-[660px]:overflow-hidden ${CAIXA[passo.quem]}`}
             >
               {passo.rascunhos ? (
                 <button
                   ref={propostas}
                   type="button"
                   onClick={aoAbrir}
-                  className="group flex size-full min-h-0 flex-col justify-between px-2.5 py-1 text-left transition-colors hover:bg-ambar/10 @min-[560px]:px-3 @min-[560px]:py-2"
+                  className="group flex size-full min-h-0 flex-col justify-between px-2.5 py-1 text-left transition-colors hover:bg-ambar/10 @min-[660px]:py-2"
                 >
                   {conteudo}
                   <span className="sr-only">, {site.rascunhos.abrir}</span>
                 </button>
               ) : (
-                <span className="flex flex-col px-2.5 py-1 @min-[560px]:px-3">{conteudo}</span>
+                <span className="flex flex-col px-2.5 py-1">{conteudo}</span>
               )}
             </li>
           );
@@ -213,7 +213,7 @@ function Propostas({
   return (
     <span
       aria-hidden={pequenas || undefined}
-      className={`flex ${pequenas ? 'gap-3 pt-1 @min-[560px]:justify-between @min-[560px]:gap-0' : 'gap-2.5 @min-[440px]:gap-4'}`}
+      className={`flex ${pequenas ? 'gap-3 pt-1 @min-[660px]:justify-between @min-[660px]:gap-0' : 'gap-2.5 @min-[440px]:gap-4'}`}
     >
       {PROPOSTAS.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element -- SVG pequeno, sem otimizador
@@ -222,7 +222,7 @@ function Propostas({
           src={src}
           alt={nomes[i] ?? ''}
           loading="lazy"
-          className={`aspect-square shrink-0 ${pequenas ? 'w-5.5 @min-[560px]:w-8.5' : 'w-[calc((100%-30px)/4)] max-w-23 @min-[440px]:w-[calc((100%-48px)/4)]'} ${i ? (pequenas ? 'opacity-45' : 'outline outline-traco') : 'outline outline-ambar'}`}
+          className={`aspect-square shrink-0 ${pequenas ? 'w-5.5 @min-[660px]:w-8.5' : 'w-[calc((100%-30px)/4)] max-w-23 @min-[440px]:w-[calc((100%-48px)/4)]'} ${i ? (pequenas ? 'opacity-45' : 'outline outline-traco') : 'outline outline-ambar'}`}
         />
       ))}
     </span>
