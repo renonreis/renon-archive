@@ -84,6 +84,30 @@ const progresso = (i: number, y: number) => {
 
 export const progressoDaDescida = () => progresso(DESCIDA, scrollY) ?? 0;
 
+/**
+ * Em que passo do trilho a página está, ou vai estar quando a rolagem em curso terminar.
+ * null quando a cena não prende na tela (janela pequena): aí ela é uma seção comum.
+ */
+export function passoNoTrilho(i: number) {
+  const t = medirTrilho(i);
+  if (!t) return null;
+  return Math.round(clamp((posicao() - t.topo) / t.curso, 0, 1) * (t.passos - 1));
+}
+
+/** Leva a página a um passo do trilho. Devolve false se a cena não for trilho agora. */
+export function irParaPasso(i: number, passo: number, direto = false) {
+  const t = medirTrilho(i);
+  if (!t) return false;
+  const y = t.topo + (passo / (t.passos - 1)) * t.curso;
+  if (!direto) rolar(y);
+  else {
+    soltar();
+    scrollTo({ top: y, behavior: 'instant' });
+    aoMover();
+  }
+  return true;
+}
+
 /** Leva a escada até um nível. Um depois do último é o fim dela, com o índice dos projetos. */
 export function irParaNivel(nivel: number, direto = false) {
   const t = medirTrilho(DESCIDA);

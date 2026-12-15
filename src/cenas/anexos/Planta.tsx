@@ -12,11 +12,13 @@ type Id = Anexo['id'];
 const TORRE = { x: 212, y: 310, parede: 168, escada: 128, coluna: 44 };
 const CORREDOR = { x0: 404, x1: 448, fim: 632 };
 const SALAS: Record<Id, readonly [topo: number, base: number]> = {
-  softlan: [40, 186],
-  triquetra: [186, 348],
-  servidor: [348, 580],
+  site: [40, 162],
+  softlan: [162, 284],
+  triquetra: [284, 412],
+  servidor: [412, 580],
 };
 const ORDEM = Object.keys(SALAS) as Id[];
+const [PRIMEIRA, ULTIMA] = [SALAS[ORDEM[0]], SALAS[ORDEM.at(-1)!]];
 const PORTA = 28;
 
 /** No celular a torre entra cortada: as salas precisam do espaço. */
@@ -48,8 +50,8 @@ const PAREDES = [
   arco(parede, VAO, -VAO, 1, 1),
   arco(parede - 7, VAO, -VAO, 1, 1),
   ...[VAO, -VAO].map((g) => `M${ponto(g, parede)}L${ponto(g, parede - 7)}`),
-  `M${BOCA.x} ${BOCA.alto}H${CORREDOR.x0}V${SALAS.softlan[0]}H${CORREDOR.x1}`,
-  `M${BOCA.x} ${BOCA.baixo}H${CORREDOR.x0}V${SALAS.servidor[1]}H${CORREDOR.x1}`,
+  `M${BOCA.x} ${BOCA.alto}H${CORREDOR.x0}V${PRIMEIRA[0]}H${CORREDOR.x1}`,
+  `M${BOCA.x} ${BOCA.baixo}H${CORREDOR.x0}V${ULTIMA[1]}H${CORREDOR.x1}`,
 ].join('');
 const DEGRAUS = Array.from(
   { length: 27 },
@@ -65,12 +67,20 @@ const contorno = (id: Id) => {
   return `M${x1} ${vaoDaPorta(id)}V${topo}H${fim}V${base}H${x1}V${vaoDaPorta(id) + PORTA}`;
 };
 
-/** O símbolo da Triquetra vem numa caixa de 160; na planta ele ocupa 36. */
-const SIMBOLO = 36 / 160;
+/**
+ * Os desenhos que vêm de fora, cada um na sua caixa: onde entram e em que escala.
+ * O símbolo da Triquetra vem numa caixa de 160 e ocupa 36; o ícone do site, numa de 32.
+ */
+const ENCAIXE: Partial<Record<Id, readonly [x: number, y: number, escala: number]>> = {
+  site: [580, 114, 1.2],
+  triquetra: [578, 360, 36 / 160],
+};
 
-/** O que tem dentro de cada sala: monitores, o símbolo da triquetra, um rack. */
+/** O que tem dentro de cada sala: o ícone da aba, monitores, o símbolo da triquetra, um rack. */
 const MOBILIA: Record<Id, string> = {
-  softlan: [504, 544, 584].map((x) => `M${x} 150h32v20h-32ZM${x + 5} 163l6 -5l5 3l8 -7`).join(''),
+  // o desenho de `src/app/icon.svg`: a escada vista de cima
+  site: 'M20 13.13L20 10.07A7 7 0 0 1 24.5 12.67L21.85 14.2A4 4 0 0 0 20 13.13ZM22.85 15.93L26.9 13.6A8.6 8.6 0 0 1 26.9 20.4L22.85 18.07A4 4 0 0 0 22.85 15.93ZM21.85 19.8L27.29 22.94A10.2 10.2 0 0 1 20 27.15L20 20.87A4 4 0 0 0 21.85 19.8ZM18 20.87L18 28.76A11.8 11.8 0 0 1 9.32 23.74L16.15 19.8A4 4 0 0 0 18 20.87ZM15.15 18.07L6.93 22.82A13.4 13.4 0 0 1 6.93 11.18L15.15 15.93A4 4 0 0 0 15.15 18.07ZM16.15 14.2L6.54 8.65A15 15 0 0 1 18 2.03L18 13.13A4 4 0 0 0 16.15 14.2Z',
+  softlan: [504, 544, 584].map((x) => `M${x} 248h32v20h-32ZM${x + 5} 261l6 -5l5 3l8 -7`).join(''),
   // o contorno de `assets/brand/symbol-small.svg`, a versão oficial pra menos de 40 px
   triquetra:
     'M0.28 142.19A79.92 79.92 0 0 1 93.43 57.71A51.7 51.7 0 0 1 96.68 79.11A59.76 59.76 0 0 0 20.54 130.5ZM133.06 76.73A79.92 79.92 0 0 1 159.72 142.19L139.46 130.5A59.76 59.76 0 0 0 129.03 102.33A87.99 87.99 0 0 0 133.06 76.73ZM159.72 142.19A79.92 79.92 0 0 1 39.98 103.77A51.7 51.7 0 0 1 56.88 90.25A59.76 59.76 0 0 0 139.46 130.5ZM36.63 59.94A79.92 79.92 0 0 1 80 4.12L80 27.51A59.76 59.76 0 0 0 60.82 50.62A87.99 87.99 0 0 0 36.63 59.94ZM80 4.12A79.92 79.92 0 0 1 106.6 127.03A51.7 51.7 0 0 1 86.44 119.15A59.76 59.76 0 0 0 80 27.51ZM70.31 151.84A79.92 79.92 0 0 1 0.28 142.19L20.54 130.5A59.76 59.76 0 0 0 50.15 135.55A87.99 87.99 0 0 0 70.31 151.84Z',
@@ -135,14 +145,7 @@ export function Planta({
             >
               <rect x={x1} y={topo} width={fim - x1} height={base - topo} className="chao" />
               <path d={contorno(id)} className="contorno" />
-              <path
-                d={MOBILIA[id]}
-                {...(id === 'triquetra' && {
-                  transform: `translate(578 292) scale(${SIMBOLO})`,
-                  strokeWidth: 1 / SIMBOLO,
-                })}
-                className="mobilia"
-              />
+              <Mobilia id={id} />
               <path
                 d={`M${x1 + PORTA} ${porta}A${PORTA} ${PORTA} 0 0 1 ${x1} ${porta + PORTA}`}
                 strokeDasharray="3 3"
@@ -173,7 +176,7 @@ export function Planta({
           </span>
         ))}
         <span
-          style={lugar(CORREDOR.fim - 16, SALAS.servidor[0] + 44)}
+          style={lugar(CORREDOR.fim - 16, SALAS.site[0] + 38)}
           className="absolute -translate-x-full bg-ambar px-2 py-1 tracking-normal text-fundo"
         >
           {t.aqui}
@@ -186,5 +189,19 @@ export function Planta({
         </span>
       </div>
     </div>
+  );
+}
+
+function Mobilia({ id }: { id: Id }) {
+  const encaixe = ENCAIXE[id];
+  if (!encaixe) return <path d={MOBILIA[id]} className="mobilia" />;
+  const [x, y, escala] = encaixe;
+  return (
+    <path
+      d={MOBILIA[id]}
+      transform={`translate(${x} ${y}) scale(${escala})`}
+      strokeWidth={1 / escala}
+      className="mobilia"
+    />
   );
 }

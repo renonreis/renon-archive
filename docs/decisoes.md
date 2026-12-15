@@ -13,8 +13,8 @@ Por que o site é feito assim. Os nomes dos componentes são os mesmos que apare
   pode ser mexida na própria página, no modo dev.
 - **`/jogando` derruba o site**: tela de "wasted", som e reboot, em `src/moldura/Wasted.tsx`. O áudio
   só é baixado nessa hora, e os tempos da cena foram medidos nele.
-- **A página anda de parada em parada.** São 12: boot, as seis telas da descida
-  e as cinco cenas finais. Com mouse ou trackpad, um gesto é uma parada, e quem move
+- **A página anda de parada em parada.** São 16: boot, as seis telas da descida, a planta e as
+  quatro salas dos anexos, e as quatro cenas finais. Com mouse ou trackpad, um gesto é uma parada, e quem move
   é `src/lib/rolagem`. No toque, o encaixe é o `scroll-snap` do navegador, com a classe `parada`.
   Cena mais alta que a janela rola livre por dentro e para na borda. Com "reduzir movimento", a
   rolagem é a comum.
@@ -31,6 +31,11 @@ Por que o site é feito assim. Os nomes dos componentes são os mesmos que apare
   histórico, trocar de projeto com `J` e `K` reaproveita a mesma, e um Voltar sai da sala.
 - **O que não é empresa fica fora da escada**, em `src/cenas/anexos`: uma planta com a escada
   vista de cima e uma sala por projeto. Dá pra entrar nas que estão em `SALAS`, no `Anexos.tsx`.
+  Onde a cena cabe na tela, ela prende ali como a descida, e cada parada abre a sala seguinte;
+  onde não cabe (celular, janela estreita), ela fica solta e as salas abrem no clique.
+- **A sala A1 é este site**, feito com agentes. Ela conta a troca do ícone da aba e
+  separa quem fez cada passo: âmbar cheio é decisão minha, borda âmbar é dos agentes, tracejado
+  é o CI. Os rascunhos ficam em `src/cenas/anexos/rascunhos`.
 - **Cada nível e cada projeto tem endereço próprio** (`/#nivel-03`, `/#registros-printi`).
 - **O nível 00 é hoje**, e a conta cresce pro passado.
 - **Nenhuma ponta da escada fica solta.** Degrau fecha na coluna e na borda, montante vai da borda ao

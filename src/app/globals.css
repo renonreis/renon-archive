@@ -13,6 +13,9 @@
 /* onde a ficha do Sobre, que é a cena com mais texto, precisa encolher */
 @custom-variant ficha (@media (width >= 961px) and (height < 880px));
 
+/* a lista dos anexos, compacta: quatro salas cabem ao lado da planta até um notebook alto */
+@custom-variant enxuto (@media (width >= 961px) and (height < 1000px));
+
 /* onde o painel do modo dev cabe em cima do título do boot, e onde não cabe */
 @custom-variant alto (@media (width >= 961px) and (height >= 740px));
 @custom-variant rente (@media (width < 961px) or (height < 740px));
@@ -465,6 +468,35 @@ html[data-projeto] {
 }
 
 /* ---------- anexos: a planta, e a sala que abre por cima dela ---------- */
+/* Onde a cena cabe, ela prende na tela e cada parada abre uma sala (`Anexos.tsx`). Celular,
+   ou janela em que a cena não cabe (`data-solta`): seção comum, e as salas abrem no clique. */
+.trilho-dos-anexos {
+  > .encaixe {
+    @apply hidden;
+  }
+  @variant md {
+    /* solta e só um pouco mais alta que a tela: o toque também para no fim, senão a última
+       porta ficaria atrás da barra de baixo */
+    &[data-solta]::before {
+      content: '';
+      @apply absolute bottom-0 left-0 size-px;
+      scroll-snap-align: end;
+      scroll-snap-stop: always;
+    }
+    &:not([data-solta]) {
+      height: calc(var(--passos) * 100svh);
+      /* um encaixe do toque por sala; fora daqui eles nem existem pro navegador */
+      > .encaixe {
+        @apply block size-px;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+      }
+      > .palco-dos-anexos {
+        @apply sticky top-0 h-svh overflow-clip;
+      }
+    }
+  }
+}
 .planta {
   transition:
     opacity 260ms var(--ease-saida),
@@ -549,7 +581,7 @@ html[data-projeto] {
   }
 }
 /* estes desenhos pedem mais altura que a planta em tela estreita */
-.anexo:is([data-dentro='softlan'], [data-dentro='triquetra']) {
+.anexo:is([data-dentro='site'], [data-dentro='softlan'], [data-dentro='triquetra']) {
   min-height: 440px;
   @media (width < 360px) {
     min-height: 490px;

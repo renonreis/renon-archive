@@ -119,7 +119,7 @@ export interface Registro {
 /** Trabalho fora de empresa: projeto próprio ou freela. É uma sala ao lado da escada. */
 export interface Anexo {
   /** Também escolhe a sala no desenho (`cenas/anexos/Planta.tsx`). */
-  id: 'softlan' | 'triquetra' | 'servidor';
+  id: 'site' | 'softlan' | 'triquetra' | 'servidor';
   n: string;
   nome: string;
   /** O nome curto escrito dentro da sala. */
@@ -130,6 +130,41 @@ export interface Anexo {
   url?: string;
   /** O texto da porta, nas salas em que dá pra entrar (`SALAS`, em `cenas/anexos/Anexos.tsx`). */
   entrar?: string;
+}
+
+/** Quem fez um passo, na sala deste site: cada um tem a sua coluna. */
+export type Quem = 'eu' | 'agentes' | 'ci';
+
+/** A sala deste site: o caminho de um pedido de verdade, do pedido até o ar. */
+export interface SalaSite {
+  /** Os nomes das três colunas. */
+  quem: Record<Quem, string>;
+  passos: readonly {
+    quem: Quem;
+    nome: string;
+    nota: string;
+    /** O passo que abre os rascunhos. */
+    rascunhos?: true;
+  }[];
+  /** A legenda ao lado do primeiro passo. */
+  nota: string;
+  links: readonly { texto: string; url: string }[];
+  /** O que aparece ao abrir as propostas. */
+  rascunhos: {
+    abrir: string;
+    voltar: string;
+    titulo: string;
+    /** Para quem não vê a grade. */
+    descricao: string;
+    propostas: string;
+    propostasNota: string;
+    /** As quatro propostas, na ordem da grade: a primeira é a que ficou. */
+    nomes: readonly [string, string, string, string];
+    escolha: string;
+    escolhaNota: string;
+    testes: string;
+    noAr: string;
+  };
 }
 
 /** Uma caixa do desenho da Softlan. */
@@ -260,6 +295,7 @@ export interface Conteudo {
   niveis: readonly Nivel[];
   registros: readonly Registro[];
   anexos: readonly Anexo[];
+  site: SalaSite;
   softlan: SalaSoftlan;
   triquetra: SalaTriquetra;
   servidor: {
