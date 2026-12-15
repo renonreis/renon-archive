@@ -236,10 +236,8 @@ test('a sala deste site conta um pedido, e as propostas abrem os rascunhos', asy
   await expect(sala).toBeInViewport({ ratio: 0.8 });
   for (const passo of ['Pedido', 'Escolha', 'Código', 'Testes', 'Pode publicar', 'No ar'])
     await expect(sala.getByText(passo, { exact: true })).toBeVisible();
-  await expect(sala.getByRole('link', { name: /ver as decisões/ })).toHaveAttribute(
-    'href',
-    'https://github.com/renonreis/renon-archive/blob/main/docs/decisoes.md',
-  );
+  // sem links pra fora: nem a PR, nem o arquivo de decisões
+  await expect(sala.getByRole('link')).toHaveCount(0);
   await expect(sala).not.toContainText('PR 10');
 
   // pelo teclado: abre os rascunhos, e o foco volta pras propostas na volta

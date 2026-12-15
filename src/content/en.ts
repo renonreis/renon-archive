@@ -189,20 +189,14 @@ export const en: Conteudo = {
     quem: { eu: 'Me', agentes: 'Agents', ci: 'CI' },
     passos: [
       { quem: 'eu', nome: 'Request', nota: 'change the tab icon' },
-      { quem: 'agentes', nome: 'Proposals', nota: '27 drafts, 4 kept', rascunhos: true },
+      { quem: 'agentes', nome: 'Proposals', nota: '27 drafts, 4 picked out', rascunhos: true },
       { quem: 'eu', nome: 'Choice', nota: 'one stays, three go' },
-      { quem: 'agentes', nome: 'Code', nota: 'in a PR, for my review' },
-      { quem: 'ci', nome: 'Tests', nota: '3 devices and the weight' },
-      { quem: 'eu', nome: 'Ship it', nota: 'not without my ok' },
+      { quem: 'agentes', nome: 'Code', nota: 'in a PR, never to main' },
+      { quem: 'ci', nome: 'Tests', nota: '3 devices, page weight' },
+      { quem: 'eu', nome: 'Ship it', nota: 'not without my OK' },
       { quem: 'ci', nome: 'Live', nota: 'in minutes, on its own' },
     ],
     nota: 'A real request: the icon on your browser tab right now.',
-    links: [
-      {
-        texto: 'see the decisions',
-        url: 'https://github.com/renonreis/renon-archive/blob/main/docs/decisoes.md',
-      },
-    ],
     rascunhos: {
       abrir: 'see the drafts',
       voltar: 'back to the path',
@@ -210,7 +204,7 @@ export const en: Conteudo = {
       descricao: 'Twenty-seven icon drafts, in gray. The four that became proposals are in color.',
       propostas: '4 proposals',
       propostasNota: 'side by side, for me to pick',
-      nomes: ['the staircase from above', 'the step', 'the initial', 'the door'],
+      nomes: ['the staircase from above', 'the step', 'the initial r', 'the door'],
       escolha: 'One stays.',
       escolhaNota: 'the staircase, from above',
       testes: 'the site, tested again',
