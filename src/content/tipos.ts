@@ -148,7 +148,6 @@ export interface SalaSite {
   }[];
   /** A legenda ao lado do primeiro passo. */
   nota: string;
-  links: readonly { texto: string; url: string }[];
   /** O que aparece ao abrir as propostas. */
   rascunhos: {
     abrir: string;

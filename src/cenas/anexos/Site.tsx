@@ -197,22 +197,6 @@ function Caminho({
             </li>
           );
         })}
-        <li
-          style={{ gridRowStart: site.passos.length + 1 }}
-          className="col-[1/span_2] flex flex-wrap items-end gap-x-5 self-end text-nano @min-[560px]:col-[1] @min-[560px]:text-micro"
-        >
-          {site.links.map((link) => (
-            <a
-              key={link.url}
-              href={link.url}
-              target="_blank"
-              rel="noopener"
-              className="transition-colors hover:text-ambar"
-            >
-              {link.texto} <span className="text-ambar">↗</span>
-            </a>
-          ))}
-        </li>
       </ol>
     </div>
   );
