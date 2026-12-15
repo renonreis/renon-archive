@@ -35,7 +35,9 @@ Por que o site é feito assim. Os nomes dos componentes são os mesmos que apare
   onde não cabe (celular, janela estreita), ela fica solta e as salas abrem no clique.
 - **A sala A1 é este site**, feito com agentes. Ela conta a troca do ícone da aba e
   separa quem fez cada passo: âmbar cheio é decisão minha, borda âmbar é dos agentes, tracejado
-  é o CI. Os rascunhos ficam em `src/cenas/anexos/rascunhos`.
+  é o CI. Os rascunhos ficam em `src/cenas/anexos/rascunhos`. As três colunas (eu, agentes, CI)
+  só aparecem com 660 px de sala, que é o que cabe cada nota numa linha; abaixo disso o caminho
+  usa a grade estreita, com quem fez o passo escrito na caixa e as notas quebrando linha.
 - **Cada nível e cada projeto tem endereço próprio** (`/#nivel-03`, `/#registros-printi`).
 - **O nível 00 é hoje**, e a conta cresce pro passado.
 - **Nenhuma ponta da escada fica solta.** Degrau fecha na coluna e na borda, montante vai da borda ao
