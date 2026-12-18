@@ -34,8 +34,9 @@ export function Canal() {
         </p>
       </div>
       <Terminal />
-      <footer className="border-t border-fundo/22 pt-3.5 text-right text-micro tracking-[0.1em] text-fundo uppercase md:absolute md:inset-x-margem md:bottom-26">
-        renon.dev · 2026
+      <footer className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-t border-fundo/22 pt-3.5 text-micro tracking-[0.1em] text-fundo uppercase md:absolute md:inset-x-margem md:bottom-26">
+        <span>CNPJ 50.731.241/0001-89</span>
+        <span className="ml-auto">renon.dev · 2026</span>
       </footer>
     </section>
   );
